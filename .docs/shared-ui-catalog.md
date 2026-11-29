@@ -512,6 +512,12 @@ Canonical reference: `todo-list.view.tsx` / `todo-list.container.tsx`.
 `@/components/ui/info-row` — one "label: value" line of a detail section (stacked on mobile); renders
 nothing without a value or children.
 
+### `ChipListInput`
+`@/components/ui/chip-list-input` — multi-value text field: one input adds a chip (Enter, comma, paste
+or leaving the input), tapping a chip edits it in place (empty removes it, a duplicate reverts), the
+x removes it; case-insensitive de-dupe. Controlled (`values` + `onChange(values)`); optional `title`,
+`hint`, `placeholder`, `error`/`errorMessage`, `itemMaxLength` (default 100), `testID`. Playground: `chips.tsx`.
+
 Decimal strings from the BE (money, quantities) display with `formatDecimalString` and validate with
 `normalizeDecimal` (`@/utils/format-decimal`) — never coerce them to `number`.
 
@@ -531,6 +537,7 @@ import { MyKeyboardAvoiding } from '@/components/ui/my-keyboard-avoiding'
 import { ExpandableSearch } from '@/components/ui/expandable-search'
 import { FloatingActionButton } from '@/components/ui/floating-action-button'
 import { ImagePickerField, pickImage, buildImageFormData } from '@/components/ui/image-picker'
+import { ChipListInput } from '@/components/ui/chip-list-input'
 import { ImagePreview } from '@/components/ui/image-preview'
 import { ImageSlider } from '@/components/ui/image-slider'
 import { MediaListRow } from '@/components/ui/media-list-row'

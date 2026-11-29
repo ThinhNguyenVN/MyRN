@@ -369,6 +369,8 @@
     "chipsTag": "Tag",
     "chipsLabel": "Label",
     "chipsMyChips": "MyChips (multiSelect, canRemove, canAdd)",
+    "chipsListInput": "Chip list input",
+    "chipsListInputPlaceholder": "Type and press Enter",
     "formTitle": "Registration info",
     "formName": "Full name",
     "formNamePlaceholder": "Enter full name",
