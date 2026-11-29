@@ -12,6 +12,11 @@ product finds out what changed since it forked.
 ## Unreleased
 
 ### Added
+- **`ChipListInput` (from my-store-admin PR #5):** `components/ui/chip-list-input` — multi-value text
+  field (add via Enter / comma / paste / blur, tap a chip to edit in place, x removes, case-insensitive
+  de-dupe). Controlled, i18n-free (copy comes from props). Pure helpers in `utils.ts` (`mergeItems`,
+  `commitEdit`) with a unit test; playground `chips.tsx`; catalog section "ChipListInput".
+  **Product to do:** copy the `chip-list-input` folder.
 - **Write-dialog kit (from my-store-admin PR #1):** `components/ui/action-dialog` (`ActionDialog`:
   title, body, inline error, cancel + submit locked while sending, optional secondary action; dialog
   on desktop, sheet on mobile), `components/ui/choice-chips` (`ChoiceChips`, single-choice pills —

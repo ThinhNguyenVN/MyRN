@@ -5,6 +5,7 @@ import MyChip, { MyChips } from '@/components/elements/my-chip'
 import MyIcon from '@/components/elements/my-icon'
 import MyText from '@/components/elements/my-text'
 import MyView from '@/components/elements/my-view'
+import { ChipListInput } from '@/components/ui/chip-list-input'
 import { MyKeyboardAvoiding } from '@/components/ui/my-keyboard-avoiding'
 import { useThemedStyles } from '@/theme/theme-context'
 
@@ -17,6 +18,7 @@ export default function ChipsScreen() {
   const [removableItems, setRemovableItems] = useState(['Tag 1', 'Tag 2', 'Tag 3'])
   const [chipsData, setChipsData] = useState(['React', 'Native', 'Expo'])
   const [chipsSelected, setChipsSelected] = useState<string[]>(['React'])
+  const [listItems, setListItems] = useState(['kg', 'Box'])
 
   return (
     <MyKeyboardAvoiding.ScrollView contentContainerStyle={styles.screenContent}>
@@ -130,6 +132,15 @@ export default function ChipsScreen() {
         onAdd={(label) => setChipsData((prev) => [...prev, label])}
         chipProps={{ type: 'primary' }}
         style={styles.chipRow}
+      />
+
+      <MyText typography="label" style={styles.sectionTitle}>
+        {t('playground.chipsListInput')}
+      </MyText>
+      <ChipListInput
+        values={listItems}
+        onChange={setListItems}
+        placeholder={t('playground.chipsListInputPlaceholder')}
       />
     </MyKeyboardAvoiding.ScrollView>
   )

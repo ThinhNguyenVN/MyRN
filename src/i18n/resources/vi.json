@@ -367,6 +367,8 @@
     "chipsTag": "Thẻ",
     "chipsLabel": "Nhãn",
     "chipsMyChips": "MyChips (multiSelect, canRemove, canAdd)",
+    "chipsListInput": "Nhập danh sách chip",
+    "chipsListInputPlaceholder": "Nhập rồi nhấn Enter",
     "formTitle": "Thông tin đăng ký",
     "formName": "Họ tên",
     "formNamePlaceholder": "Nhập họ tên",
