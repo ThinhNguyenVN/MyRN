@@ -12,6 +12,10 @@ product finds out what changed since it forked.
 ## Unreleased
 
 ### Added
+- **`numberFormat.allowNegative`** (`utils/format-display-number`, passed through by `MyTextInput`):
+  `false` drops a typed leading `-`, for money that cannot be negative (a delivery fee, a discount).
+  Default `true`, so nothing changes for existing inputs. From my-store PR #144 (Bán hàng).
+  **Product to do:** copy `utils/format-display-number.ts` (+ test) and `my-text-input.tsx`.
 - **`ChipListInput` (from my-store-admin PR #5):** `components/ui/chip-list-input` — multi-value text
   field (add via Enter / comma / paste / blur, tap a chip to edit in place, x removes, case-insensitive
   de-dupe). Controlled, i18n-free (copy comes from props). Pure helpers in `utils.ts` (`mergeItems`,
@@ -26,6 +30,17 @@ product finds out what changed since it forked.
   **Product to do:** copy the three folders and `utils/format-decimal.ts`.
 
 ### Fixed
+- **`Confirmation` stacking above a bottom sheet (web):** RN-web creates a `Modal`'s portal when it
+  first renders and keeps it after it closes, and `ConfirmationRoot` (mounted once at the root) and
+  `MyBottomSheet` are both `Modal`s with `z-index: 9999`, so a sheet mounted later always covered a
+  confirmation opened from inside it (a "Pay?" confirm behind the pay sheet). `ConfirmationRoot` now
+  remounts its `Modal` for every `show` (`key` = open count), so each confirmation gets a fresh
+  portal, last in the page. Unit test `confirmation-root.test.tsx`; playground Bottom Sheet demo 1
+  has a button that opens a confirmation over the sheet. From my-store PR #144. Not checked on
+  native (its `Modal` is the platform one). **Product to do:** copy
+  `components/ui/confirmation/confirmation-root.tsx` (+ test).
+- **`MyTextInput` alignment:** `textAlign` is not a `TextInput` prop here and is ignored; align the
+  text (and its placeholder) with `inputStyle={{ textAlign: 'right' }}` (see the catalog).
 - **`MyIcon`:** the glyph's `lineHeight` equals `size`. On web the icon font's default line height made
   the box taller than the glyph, so icons sat ~1px off-centre in circles and badges. From my-store
   PR #132. **Product to do:** copy `my-icon/my-icon.tsx`.

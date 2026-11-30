@@ -9,6 +9,7 @@ import MyIcon from '@/components/elements/my-icon'
 import MyText from '@/components/elements/my-text'
 import MyTextInput from '@/components/elements/my-text-input'
 import MyView from '@/components/elements/my-view'
+import { Confirmation } from '@/components/ui/confirmation'
 import { useThemedStyles } from '@/theme/theme-context'
 
 import { generateStyles } from '@/features/playground/styles'
@@ -108,6 +109,20 @@ export default function BottomSheetScreen() {
           <MyText typography="body" color="text/active/secondary">
             {t('playground.bottomSheetSimpleDesc')}
           </MyText>
+          {/* A confirmation opened while a sheet is open must stay above it (see CHANGELOG). */}
+          <MyButton
+            width="full"
+            text={t('playground.bottomSheetConfirm')}
+            size="small"
+            type="secondary"
+            onPress={() =>
+              void Confirmation.confirm({
+                type: 'warning',
+                title: t('playground.bottomSheetConfirmTitle'),
+                message: t('playground.bottomSheetConfirmMessage'),
+              }).catch(() => false)
+            }
+          />
         </View>
       </MyBottomSheet>
 
