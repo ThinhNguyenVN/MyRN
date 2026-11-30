@@ -16,6 +16,11 @@ const ConfirmationRoot = forwardRef<ConfirmationRef, object>(function Confirmati
   const styles = useThemedStyles(generateStyles)
   const { t } = useTranslation()
   const [visible, setVisible] = useState(false)
+  /**
+   * Bumped on every `show`: the Modal is remounted so that on web its portal is appended after any
+   * other open Modal (a bottom sheet opened later would otherwise sit on top of the confirmation).
+   */
+  const [openCount, setOpenCount] = useState(0)
   const [options, setOptions] = useState<ConfirmationOptions | null>(null)
   const resolverRef = useRef<Resolver | null>(null)
   const [inputValue, setInputValue] = useState('')
@@ -45,6 +50,7 @@ const ConfirmationRoot = forwardRef<ConfirmationRef, object>(function Confirmati
       resolverRef.current = resolve
       setInputValue('')
       setOptions(opts)
+      setOpenCount((count) => count + 1)
       setVisible(true)
     })
   }, [])
@@ -94,6 +100,7 @@ const ConfirmationRoot = forwardRef<ConfirmationRef, object>(function Confirmati
 
   return (
     <Modal
+      key={openCount}
       visible={visible}
       transparent
       animationType="fade"

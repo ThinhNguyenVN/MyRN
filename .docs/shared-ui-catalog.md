@@ -243,6 +243,11 @@ Canonical reference: `todo-list.view.tsx` / `todo-list.container.tsx`.
 
 ## Search + form
 
+### `MyTextInput`
+
+- Path: `@/components/elements/my-text-input`
+- `MyTextInput` alignment: there is no `textAlign` prop (RN ignores it as a `TextInput` prop); right-align a money field and its placeholder with `inputStyle={{ textAlign: 'right' }}`. `numberFormat={{ allowNegative: false }}` drops a typed `-` for amounts that cannot be negative.
+
 ### `MySearchInput`
 
 - Path: `@/components/elements/my-search-input`

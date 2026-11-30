@@ -10,6 +10,8 @@ export type FormatDisplayNumberOptions = {
   locale?: string
   /** Max fraction digits kept when formatting (default 2). Trailing zeros are omitted. */
   maxFractionDigits?: number
+  /** `false`: typing input drops a leading `-` (money that cannot be negative). Default `true`. */
+  allowNegative?: boolean
 }
 
 export function toNumberLocale(locale?: string): string {
@@ -137,7 +139,7 @@ export function sanitizeDisplayNumberInput(
   let sign = ''
   let body = raw.trim()
   if (body.startsWith('-')) {
-    sign = '-'
+    sign = options.allowNegative === false ? '' : '-'
     body = body.slice(1)
   }
 

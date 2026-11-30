@@ -68,6 +68,7 @@ function resolveNumberFormatOptions(
   return {
     locale: numberFormat.locale ?? appLanguage,
     maxFractionDigits: numberFormat.maxFractionDigits ?? 2,
+    allowNegative: numberFormat.allowNegative,
   }
 }
 

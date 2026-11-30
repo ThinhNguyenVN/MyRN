@@ -77,4 +77,11 @@ describe('parseDisplayNumber / sanitizeDisplayNumberInput', () => {
       value: '1000',
     })
   })
+
+  it('drops the minus sign when negatives are not allowed', () => {
+    expect(sanitizeDisplayNumberInput('-5000', { locale: 'vi', allowNegative: false })).toEqual({
+      display: '5.000',
+      value: '5000',
+    })
+  })
 })
