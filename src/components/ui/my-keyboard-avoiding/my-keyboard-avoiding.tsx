@@ -10,6 +10,12 @@ import { useTheme } from '@/theme/theme-context'
 
 import type { MyKeyboardAvoidingScrollViewProps, MyKeyboardAvoidingScrollViewRef } from './types'
 
+/**
+ * Gap kept between the focused input and the keyboard. The keyboard toolbar (~44pt) sits inside
+ * this gap, so it must also fit the submit button under the last field (~48pt + spacing).
+ */
+const KEYBOARD_BOTTOM_OFFSET = 150
+
 function Toolbar() {
   const { insets } = useTheme()
 
@@ -40,7 +46,7 @@ const MyKeyboardAvoidingScrollView = forwardRef<
       <KeyboardAwareScrollView
         ref={ref as React.RefObject<KeyboardAwareScrollViewRef>}
         keyboardShouldPersistTaps="always"
-        bottomOffset={100}
+        bottomOffset={KEYBOARD_BOTTOM_OFFSET}
         {...rest}
       />
       {showToolbar ? <Toolbar /> : null}

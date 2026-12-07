@@ -15,6 +15,9 @@ jest.mock('@/components/elements/my-text-input', () => ({ __esModule: true, defa
 // z-index the later portal is on top. A sheet mounted after the root confirmation would cover it,
 // so every `show` must mount a fresh `Modal` (new portal, last in the page).
 const mockModal = { mounts: 0 }
+// iOS shows the dialog in a `FullWindowOverlay` (a `Modal` cannot present over a native sheet);
+// the `Modal` path is every other platform.
+const mockPlatform = { OS: 'android' }
 jest.mock('react-native', () => {
   const React = jest.requireActual('react')
   const actual = jest.requireActual('react-native')
@@ -24,10 +27,22 @@ jest.mock('react-native', () => {
     }, [])
     return visible ? <actual.View>{children}</actual.View> : null
   }
-  return new Proxy(actual, { get: (target, key) => (key === 'Modal' ? MockModal : target[key]) })
+  return new Proxy(actual, {
+    get: (target, key) => {
+      if (key === 'Modal') {
+        return MockModal
+      }
+      // `mockPlatform` is still unset while the imports above load (jest hoists them).
+      if (key === 'Platform' && typeof mockPlatform !== 'undefined') {
+        return { ...target.Platform, OS: mockPlatform.OS }
+      }
+      return target[key]
+    },
+  })
 })
 
-function setup() {
+function setup(os = 'android') {
+  mockPlatform.OS = os
   mockModal.mounts = 0
   const ref = createRef<ConfirmationRef>()
   render(
@@ -74,5 +89,13 @@ describe('ConfirmationRoot stacking', () => {
       void ref.current?.show({ message: 'one' })
     })
     await expect(ref.current?.show({ message: 'two' })).rejects.toThrow('another confirmation')
+  })
+
+  it('uses no Modal on iOS, so it can show over a native sheet', () => {
+    const ref = setup('ios')
+    act(() => {
+      void ref.current?.show({ message: 'one' })
+    })
+    expect(mockModal.mounts).toBe(0)
   })
 })

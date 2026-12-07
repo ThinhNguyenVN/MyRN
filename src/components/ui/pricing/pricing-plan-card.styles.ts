@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native'
 import type { ThemeType } from '@/theme/theme-context'
 
 import { PLAN_CARD_RADIUS } from './constants'
+import { FontFamily } from '@/theme/fonts'
 
 export function generatePricingPlanCardStyles(theme: ThemeType) {
   const { getColor, getSpacing, isMobileSize } = theme
@@ -130,7 +131,7 @@ export function generatePricingPlanCardStyles(theme: ThemeType) {
     price: {
       fontSize: isMobileSize ? 36 : 44,
       lineHeight: isMobileSize ? 42 : 50,
-      fontWeight: '800',
+      fontFamily: FontFamily.bold,
       letterSpacing: -1,
     },
     pricePeriod: {

@@ -5,7 +5,7 @@ import type { ContainerStyleProps } from '@/types/styles'
 export interface MyErrorStateProps extends ContainerStyleProps {
   title?: string
   message: string
-  /** @default 'Retry' */
+  /** @default t('common.retry') */
   retryLabel?: string
   onRetry: () => void
   style?: StyleProp<ViewStyle>

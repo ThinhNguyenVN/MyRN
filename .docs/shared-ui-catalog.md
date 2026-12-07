@@ -238,7 +238,7 @@ Canonical reference: `todo-list.view.tsx` / `todo-list.container.tsx`.
 ### `MyErrorState`
 
 - Path: `@/components/elements/my-error-state`
-- Props: `message` (required), `title?`, `retryLabel?` (default Retry), `onRetry` (required)
+- Props: `message` (required), `title?`, `retryLabel?` (default `t('common.retry')`), `onRetry` (required)
 - Playground: `…/playground/error-state.tsx`
 
 ## Search + form
@@ -308,7 +308,7 @@ Canonical reference: `todo-list.view.tsx` / `todo-list.container.tsx`.
 - Canonical: login (`login-screen.container.tsx`), todo form. Playground: `…/playground/form.tsx`, `…/playground/text-input.tsx`.
 - `KeyboardProvider` lives once in `src/app/_layout.tsx` — do not nest another provider in the screen.
 - **Do not wrap:** header / chrome search (`ExpandableSearch`), list-toolbar `MySearchInput` at the top of a list (not covered by the keyboard).
-- **Bottom sheet:** keep `useBottomSheetTextInput` on `MyTextInput`; do not replace the sheet scroller with `MyKeyboardAvoiding.ScrollView`.
+- **Bottom sheet:** keep `useBottomSheetTextInput` on `MyTextInput`; do not replace the sheet scroller with `MyKeyboardAvoiding.ScrollView`. The native `MyBottomSheet` scroll body already pads its end by the keyboard height (`useKeyboardHeight` from `@/hooks/use-keyboard-height`) and, on Android, caps its height so the title stays below the status bar.
 - Sticky form footers stay **outside** the avoiding scroll. Horizontal table scrolls stay RN `ScrollView`.
 - `KeyboardToolbar` (prev/next/done) MUST sit flush on the software keyboard. If the screen has a sticky footer, render `MyKeyboardAvoiding.Toolbar` as the **last child of the full-screen root** (sibling of footer) — not inside the field `ScrollView` (`showToolbar` only when that scroll already fills the window, e.g. login). Do **not** portal the toolbar.
 

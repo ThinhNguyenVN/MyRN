@@ -11,7 +11,39 @@ product finds out what changed since it forked.
 
 ## Unreleased
 
+### Fixed (mobile smoke test, from my-store PR #153)
+- **`ConfirmationRoot`:** iOS shows the dialog in a `FullWindowOverlay` (a `Modal` cannot present
+  over a native SwiftUI sheet, so a confirmation asked from a sheet never showed); the dialog sits in
+  a `KeyboardAvoidingView` so an input dialog's buttons stay above the keyboard.
+- **`MyTextInput` (Android):** single-line inputs drop the vertical padding and centre the text —
+  `ReactEditText` counted them as scrollable and kept the touch, so a swipe that started on an input
+  did not scroll the page. Read-only inputs with `passThroughPress` are wrapped so the press reaches
+  the parent (Android ignores `pointerEvents` on an `EditText`).
+- **`MyBottomSheet` (native):** scroll body pads its end by the keyboard height; on Android its
+  height is capped above the keyboard so the title stays below the status bar.
+- **`MyDropdownInput`:** dismisses the keyboard before opening the picker (Android re-focused the
+  field after closing it); the trigger shows the start of long text on one line.
+- **`MySwitch` / `Stepper` step:** `collapsable={false}` on views Reanimated or a late halo depend on
+  (Android Fabric crash "child already has a parent"; square halo).
+- **`MyButton`:** label `numberOfLines={1}` (Android wrapped the last word out of the button).
+- **`MyErrorState`:** default retry label is translated (`common.retry`, new key) instead of `'Retry'`.
+- **`NativeFullscreenModal` (Android 15 edge-to-edge):** header/footer padded by the safe-area insets.
+- **`FormFieldLabel`:** long sub-titles wrap under the title; **`MySearchInput`** `autoCapitalize="none"`;
+  **`MyKeyboardAvoiding`** bottom offset fits the toolbar plus the submit button.
+- **Font weights:** kit styles use `FontFamily.*` instead of `fontWeight` (Android drops a custom
+  family when `fontWeight` is set and falls back to the system font). MyRN has no SemiBold asset, so
+  former `600` maps to `FontFamily.medium`.
+- **`SiteSeo` / new `PageHead` (`components/ui/page-head`):** `expo-router/head` is rendered on web
+  only (`*.web.tsx`); on iOS it threw at launch without the handoff-origin config plugin.
+  `JsonLd`, `FilterPageSeo`, not-found and the SEO playground now use `PageHead`.
+
+
+**Product to do:** copy the files above; replace any `import Head from 'expo-router/head'` in screens
+with `PageHead`; add `common.retry` to the locale files.
+
 ### Added
+- **`useKeyboardHeight`** (`hooks/use-keyboard-height`, from my-store PR #153): current
+  software-keyboard height on native, `0` on web. Used by the native `MyBottomSheet`.
 - **`numberFormat.allowNegative`** (`utils/format-display-number`, passed through by `MyTextInput`):
   `false` drops a typed leading `-`, for money that cannot be negative (a delivery fee, a discount).
   Default `true`, so nothing changes for existing inputs. From my-store PR #144 (Bán hàng).

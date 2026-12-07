@@ -9,8 +9,13 @@ export const generateStyles = (theme: ThemeType) => {
     },
     titleRow: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
       alignItems: 'baseline',
       gap: getSpacing('x1'),
+    },
+    /** Long hints (e.g. password rules) drop under the title and wrap instead of running off-screen. */
+    subTitle: {
+      flexShrink: 1,
     },
     field: {
       gap: getSpacing('x2'),

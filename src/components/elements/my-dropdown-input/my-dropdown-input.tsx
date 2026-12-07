@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { FlatList, Keyboard, View } from 'react-native'
+import { FlatList, Keyboard, Platform, View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { isNil } from 'lodash'
 import { useTranslation } from 'react-i18next'
@@ -40,6 +40,8 @@ import {
   shouldShowDropdownSearch,
   shouldUseDropdownBottomSheet,
 } from './utils'
+
+const TRIGGER_START_SELECTION = { start: 0, end: 0 }
 
 const MyDropdownInput = memo(function MyDropdownInput({
   options,
@@ -281,6 +283,9 @@ const MyDropdownInput = memo(function MyDropdownInput({
     }
     resetSearch()
     if (isNative) {
+      // Blur the field still focused behind the picker: otherwise Android re-focuses it when the
+      // picker closes, the keyboard pops back up and its toolbar "Done" no longer dismisses it.
+      Keyboard.dismiss()
       setLockedIsSheet(wantsSheetByContent)
       setOpen(true)
       return
@@ -328,13 +333,6 @@ const MyDropdownInput = memo(function MyDropdownInput({
     }
     closePicker()
   }, [closePicker])
-
-  const handleTriggerPressIn = useCallback(() => {
-    if (!isNative || isPickerDisabled) {
-      return
-    }
-    openPicker()
-  }, [isNative, isPickerDisabled, openPicker])
 
   const clearValue = useCallback(() => {
     if (multiSelect) {
@@ -473,7 +471,6 @@ const MyDropdownInput = memo(function MyDropdownInput({
     <View ref={triggerRef} collapsable={false} style={styles.triggerWrap} onLayout={measureTrigger}>
       <MyPressable
         onPress={openPicker}
-        onPressIn={handleTriggerPressIn}
         disabled={isPickerDisabled}
         haptic={false}
         animatedType="opacity"
@@ -486,6 +483,10 @@ const MyDropdownInput = memo(function MyDropdownInput({
           value={isWaiting && !hasSelection ? '' : displayText}
           placeholder={isWaiting && !hasSelection ? waitPlaceholder : resolvedPlaceholder}
           editable={false}
+          // Android scrolled long read-only text/placeholders to the end ("ản phẩm theo tên…")
+          // and wrapped a long placeholder onto a half-hidden second line.
+          selection={Platform.OS === 'android' ? TRIGGER_START_SELECTION : undefined}
+          numberOfLines={1}
           disabled={isPickerDisabled}
           error={error}
           errorMessage={errorMessage}

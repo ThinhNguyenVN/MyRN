@@ -80,7 +80,9 @@ const MyButton: React.FC<MyButtonProps> = ({
         <>
           {left ?? null}
           {shouldRenderButtonLabel(text, loading) ? (
-            <MyText typography="button" style={textStyle}>
+            // One line: Android measured some Inter labels a few px short and wrapped the last word
+            // out of the button ("Đăng xuất" showed as "Đăng").
+            <MyText typography="button" style={textStyle} numberOfLines={1}>
               {text}
             </MyText>
           ) : null}

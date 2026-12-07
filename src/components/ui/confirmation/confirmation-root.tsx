@@ -1,6 +1,7 @@
 import React, { forwardRef, useCallback, useImperativeHandle, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Modal, View } from 'react-native'
+import { KeyboardAvoidingView, Modal, Platform } from 'react-native'
+import { FullWindowOverlay } from 'react-native-screens'
 
 import MyAlert from '@/components/elements/my-alert'
 import MyTextInput from '@/components/elements/my-text-input'
@@ -98,6 +99,45 @@ const ConfirmationRoot = forwardRef<ConfirmationRef, object>(function Confirmati
       : []),
   ]
 
+  const dialog = (
+    // Lifts the dialog above the keyboard (input dialogs autofocus), else the buttons sit under it.
+    <KeyboardAvoidingView
+      style={styles.overlay}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <MyAlert
+        {...alertProps}
+        type={type}
+        buttons={buttons}
+        onClose={hideClose ? undefined : handleCancel}
+        style={styles.centered}
+      >
+        {input ? (
+          <MyTextInput
+            value={inputValue}
+            onChangeText={setInputValue}
+            title={input.title}
+            placeholder={input.placeholder}
+            maxLength={input.maxLength}
+            multiline={input.multiline}
+            height={input.multiline ? 80 : undefined}
+            autoFocus
+          />
+        ) : null}
+      </MyAlert>
+    </KeyboardAvoidingView>
+  )
+
+  // iOS: a `Modal` is presented from the root view controller, which UIKit refuses while that
+  // controller already presents a native (SwiftUI) bottom sheet ("already presenting"), so a
+  // confirmation asked from a sheet (POS payment) never showed. The overlay is its own window
+  // above everything, sheets included.
+  if (Platform.OS === 'ios') {
+    return visible ? (
+      <FullWindowOverlay unstable_accessibilityContainerViewIsModal>{dialog}</FullWindowOverlay>
+    ) : null
+  }
+
   return (
     <Modal
       key={openCount}
@@ -107,28 +147,7 @@ const ConfirmationRoot = forwardRef<ConfirmationRef, object>(function Confirmati
       statusBarTranslucent
       onRequestClose={handleCancel}
     >
-      <View style={styles.overlay}>
-        <MyAlert
-          {...alertProps}
-          type={type}
-          buttons={buttons}
-          onClose={hideClose ? undefined : handleCancel}
-          style={styles.centered}
-        >
-          {input ? (
-            <MyTextInput
-              value={inputValue}
-              onChangeText={setInputValue}
-              title={input.title}
-              placeholder={input.placeholder}
-              maxLength={input.maxLength}
-              multiline={input.multiline}
-              height={input.multiline ? 80 : undefined}
-              autoFocus
-            />
-          ) : null}
-        </MyAlert>
-      </View>
+      {dialog}
     </Modal>
   )
 })

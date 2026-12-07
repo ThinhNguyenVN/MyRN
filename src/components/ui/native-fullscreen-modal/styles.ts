@@ -10,6 +10,11 @@ export function generateStyles(theme: ThemeType) {
       flex: 1,
       backgroundColor: getColor('fill/background/primary'),
     },
+    /** Android 15+ draws the Modal edge-to-edge: keep the header off the status bar and the footer off the nav bar. */
+    rootAndroid: {
+      paddingTop: insets.top,
+      paddingBottom: insets.bottom,
+    },
     rootIosFullScreen: {
       paddingTop: insets.top,
       paddingBottom: insets.bottom,

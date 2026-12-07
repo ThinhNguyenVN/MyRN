@@ -55,6 +55,7 @@ const MySearchInput = memo(
     return (
       <MyTextInput
         ref={ref}
+        autoCapitalize="none"
         {...rest}
         value={value}
         onChangeText={onChangeText}

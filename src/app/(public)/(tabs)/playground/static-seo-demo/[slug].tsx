@@ -1,4 +1,4 @@
-import Head from 'expo-router/head'
+import { PageHead } from '@/components/ui/page-head'
 import { useLocalSearchParams } from 'expo-router'
 
 import MyText from '@/components/elements/my-text'
@@ -48,14 +48,14 @@ export default function StaticSeoDemoScreen() {
 
   return (
     <MyView>
-      <Head>
+      <PageHead>
         <title>{item.name}</title>
         <meta name="description" content={item.description} />
         <link rel="canonical" href={canonicalUrl} />
         <meta property="og:title" content={item.name} />
         <meta property="og:description" content={item.description} />
         <meta property="og:image" content={item.imageUrl} />
-      </Head>
+      </PageHead>
       <JsonLd
         data={buildProductJsonLd({
           url: canonicalUrl,

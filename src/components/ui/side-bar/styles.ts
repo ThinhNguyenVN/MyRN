@@ -1,5 +1,6 @@
 import type { ThemeType } from '@/theme/theme-context'
 import { StyleSheet } from 'react-native'
+import { FontFamily } from '@/theme/fonts'
 
 export const SIDEBAR_WIDTH = 220
 export const SIDEBAR_FLUSH_WIDTH = 240
@@ -139,7 +140,7 @@ export function generateStyles(theme: ThemeType) {
     itemRowBadgeText: {
       fontSize: 10,
       lineHeight: 14,
-      fontWeight: '700',
+      fontFamily: FontFamily.bold,
     },
     itemRowLabelWrapWithChevron: {
       right: 28,

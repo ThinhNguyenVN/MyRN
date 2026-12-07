@@ -57,11 +57,22 @@ export function generateStyles(theme: ThemeType) {
       minHeight: 44,
       backgroundColor: getColor('fill/background/tertiary'),
     },
+    readOnlyInputWrap: {
+      flex: 1,
+      minWidth: 100,
+      alignSelf: 'stretch' as const,
+      justifyContent: 'center' as const,
+    },
     inputBase: {
       fontSize: 16,
       flex: 1,
       minWidth: 100,
       textAlignVertical: 'top' as const,
+    },
+    inputAndroidSingleLine: {
+      paddingTop: 0,
+      paddingBottom: 0,
+      textAlignVertical: 'center' as const,
     },
     inputMultilinePadding: {
       paddingTop: getSpacing('x2'),
