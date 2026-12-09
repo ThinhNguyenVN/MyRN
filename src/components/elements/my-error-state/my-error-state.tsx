@@ -1,5 +1,6 @@
 import React, { memo } from 'react'
 import { isNil } from 'lodash'
+import { useTranslation } from 'react-i18next'
 
 import MyButton from '@/components/elements/my-button'
 import MyText from '@/components/elements/my-text'
@@ -13,12 +14,13 @@ import type { MyErrorStateProps } from './type'
 const MyErrorState: React.FC<MyErrorStateProps> = ({
   title,
   message,
-  retryLabel = 'Retry',
+  retryLabel,
   onRetry,
   style,
   ...rest
 }) => {
   const styles = useThemedStyles(generateStyles)
+  const { t } = useTranslation()
   const showTitle = !isNil(title) && title !== ''
 
   return (
@@ -33,7 +35,8 @@ const MyErrorState: React.FC<MyErrorStateProps> = ({
       </MyText>
       <MyButton
         type="secondary"
-        text={retryLabel}
+        // Translated default: a hard-coded 'Retry' showed in English on 12 Vietnamese screens.
+        text={retryLabel ?? t('common.retry')}
         width="auto"
         onPress={onRetry}
         style={styles.retry}

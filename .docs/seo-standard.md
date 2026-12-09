@@ -58,18 +58,22 @@ don't need it (see "Native / non-web impact" below).
 ## Per-page title/description overrides
 
 `SiteSeo` sets the **site-wide default**. A screen that wants its own title/description
-renders its own `<Head>` (from `expo-router/head`) with just those tags:
+renders its own `<PageHead>` (from `@/components/ui/page-head`) with just those tags:
 
 ```tsx
-import Head from 'expo-router/head'
+import { PageHead } from '@/components/ui/page-head'
 
-<Head>
+<PageHead>
   <title>Pricing – {config.defaultTitle}</title>
   <meta name="description" content="..." />
-</Head>
+</PageHead>
 ```
 
-`Head` is `react-helmet-async` under the hood: same-key tags (`title`, `meta[name=...]`)
+Do not import `expo-router/head` in a screen: on iOS it throws at render without the
+handoff-origin config plugin (the app crashed on launch). `PageHead` / `SiteSeo` render it on
+web only (`*.web.tsx`) and render nothing on native.
+
+`PageHead` wraps `Head`, which is `react-helmet-async` under the hood: same-key tags (`title`, `meta[name=...]`)
 merge by last-rendered-wins, so this cleanly overrides just those two tags while
 everything else from `SiteSeo` (OG image, JSON-LD, theme-color) stays inherited.
 

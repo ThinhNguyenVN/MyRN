@@ -1,12 +1,17 @@
 import { Radius } from '@/theme/radius'
 import type { ThemeType } from '@/theme/theme-context'
 import { StyleSheet } from 'react-native'
+import { FontFamily } from '@/theme/fonts'
 
 const HEADER_HEIGHT = 40
 /** `desktopPresentation="dialog"`: wide enough for a list row with a name and a detail line. */
 const DIALOG_MAX_WIDTH = 560
 /** Material3 `ModalBottomSheet` default `sheetMaxWidth` (640.dp). */
 export const ANDROID_MATERIAL_SHEET_MAX_WIDTH = 640
+/** Drag handle + title row above the native sheet's scroll body (dp). */
+export const NATIVE_SHEET_HEADER_ALLOWANCE = 112
+/** Sticky footer (one button row) under the native sheet's scroll body (dp). */
+export const NATIVE_SHEET_FOOTER_ALLOWANCE = 72
 
 export const generateStyles = (theme: ThemeType) => {
   const { getColor, getSpacing, insets } = theme
@@ -109,7 +114,7 @@ export const generateStyles = (theme: ThemeType) => {
     },
     headerTitle: {
       fontSize: 16,
-      fontWeight: '600',
+      fontFamily: FontFamily.medium,
       color: getColor('text/active/primary'),
     },
     headerClose: {

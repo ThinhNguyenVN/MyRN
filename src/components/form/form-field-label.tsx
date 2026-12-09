@@ -29,7 +29,7 @@ function FormFieldLabel({
         </MyText>
       )}
       {hasSubTitle && (
-        <MyText typography="caption" color={subTitleColor}>
+        <MyText typography="caption" color={subTitleColor} style={styles.subTitle}>
           {subTitle}
         </MyText>
       )}

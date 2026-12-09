@@ -255,6 +255,37 @@ const MyTextInput = memo(
         formatDisplayNumber(typeof value === 'string' ? value : '', numberFormatOptions))
       : value
 
+    const wrapReadOnlyInput = Platform.OS === 'android' && passThroughPress
+    // Android EditText keeps the theme's vertical padding: 16px text + padding is taller than the
+    // 40px field, so the EditText counts as vertically scrollable and keeps the touch — a swipe
+    // starting on any input did not scroll the page. Single-line fields drop it and centre instead.
+    const isAndroidSingleLine = Platform.OS === 'android' && !rest.multiline
+    const inputElement = (
+      <TextInputComponent
+        ref={ref as any}
+        {...viewProps}
+        pointerEvents={passThroughPress ? 'none' : 'auto'}
+        value={ignoreValue ? undefined : resolvedValue}
+        editable={!disabled && editable}
+        selectTextOnFocus={Boolean(numberFormatOptions)}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
+        onChangeText={handleChangeText}
+        textAlignVertical={isAndroidSingleLine ? 'center' : 'top'}
+        style={[
+          styles.inputBase,
+          inputDynamicStyle as TextStyle,
+          isAndroidSingleLine && styles.inputAndroidSingleLine,
+          resolvedHeight > INPUT_HEIGHT && styles.inputMultilinePadding,
+          isSingleRowMultiline && styles.inputMultilineSingleRow,
+          webInputStyle,
+          inputStyle,
+        ]}
+        placeholderTextColor={stateColors.placeholder}
+        maxLength={maxLength}
+      />
+    )
+
     return (
       <View style={rootStyle} pointerEvents={passThroughPress ? 'box-none' : 'auto'}>
         <FormFieldLabel
@@ -283,28 +314,15 @@ const MyTextInput = memo(
               {startIcon}
             </TouchableOpacity>
           )}
-          <TextInputComponent
-            ref={ref as any}
-            {...viewProps}
-            pointerEvents={passThroughPress ? 'none' : 'auto'}
-            value={ignoreValue ? undefined : resolvedValue}
-            editable={!disabled && editable}
-            selectTextOnFocus={Boolean(numberFormatOptions)}
-            onFocus={handleFocus}
-            onBlur={handleBlur}
-            onChangeText={handleChangeText}
-            textAlignVertical="top"
-            style={[
-              styles.inputBase,
-              inputDynamicStyle as TextStyle,
-              resolvedHeight > INPUT_HEIGHT && styles.inputMultilinePadding,
-              isSingleRowMultiline && styles.inputMultilineSingleRow,
-              webInputStyle,
-              inputStyle,
-            ]}
-            placeholderTextColor={stateColors.placeholder}
-            maxLength={maxLength}
-          />
+          {wrapReadOnlyInput ? (
+            // Android ignores pointerEvents on the native EditText: a read-only field (e.g. a
+            // dropdown trigger) kept the touch, so a swipe starting on it did not scroll the page.
+            <View pointerEvents="none" style={styles.readOnlyInputWrap}>
+              {inputElement}
+            </View>
+          ) : (
+            inputElement
+          )}
           {!isNil(endIcon) && (
             <TouchableOpacity
               onPress={handleEndIconPress}

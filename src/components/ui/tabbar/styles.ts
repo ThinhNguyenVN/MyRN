@@ -2,6 +2,7 @@ import { Platform, StyleSheet } from 'react-native'
 
 import { getPrivateTabBarHeight, getTabBarBottomPad } from '@/constants/dimensions'
 import type { ThemeType } from '@/theme/theme-context'
+import { FontFamily } from '@/theme/fonts'
 
 /** Diameter of the raised center action and how far it rises above the bar. */
 export const TAB_BAR_CENTER_ACTION_SIZE = 56
@@ -103,15 +104,15 @@ export function generateTabBarStyles(theme: ThemeType) {
     centerActionBadgeText: {
       fontSize: 10,
       lineHeight: 13,
-      fontWeight: '700',
+      fontFamily: FontFamily.bold,
     },
     centerActionLabel: {
       fontSize: 12,
-      fontWeight: '600',
+      fontFamily: FontFamily.medium,
     },
     tabBarLabel: {
       fontSize: 12,
-      fontWeight: '500',
+      fontFamily: FontFamily.medium,
       marginTop: 0,
     },
     tabBarIcon: {

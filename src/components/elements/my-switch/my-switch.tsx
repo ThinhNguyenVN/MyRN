@@ -53,8 +53,11 @@ const MySwitch: React.FC<MySwitchProps> = ({
       animatedType="opacity"
     >
       {showLabelBeforeTrack ? labelNode : null}
-      <MyView style={trackStyle}>
-        <Animated.View style={[styles.thumb, thumbAnimatedStyle]} />
+      {/* Not flattened: toggling `disabled` while the Reanimated thumb is mounted crashed Android
+          Fabric ("addViewAt: … child already has a parent"), e.g. tapping Create on an inbound
+          order with the "Approve now" switch. */}
+      <MyView style={trackStyle} collapsable={false}>
+        <Animated.View style={[styles.thumb, thumbAnimatedStyle]} collapsable={false} />
       </MyView>
       {!stacked && !isLeftLabel ? labelNode : null}
     </MyPressable>

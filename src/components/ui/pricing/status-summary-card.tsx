@@ -7,6 +7,7 @@ import MyText from '@/components/elements/my-text'
 import MyView from '@/components/elements/my-view'
 import type { ThemeType } from '@/theme/theme-context'
 import { useTheme, useThemedStyles } from '@/theme/theme-context'
+import { FontFamily } from '@/theme/fonts'
 
 export type StatusTone = 'ok' | 'warning' | 'alert'
 
@@ -179,7 +180,7 @@ function generateStyles(theme: ThemeType) {
     big: {
       fontSize: 24,
       lineHeight: 30,
-      fontWeight: '800',
+      fontFamily: FontFamily.bold,
       letterSpacing: -0.5,
     },
   })

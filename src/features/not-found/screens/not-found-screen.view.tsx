@@ -1,4 +1,4 @@
-import Head from 'expo-router/head'
+import { PageHead } from '@/components/ui/page-head'
 import { memo } from 'react'
 import { ScrollView } from 'react-native'
 import { useTranslation } from 'react-i18next'
@@ -27,10 +27,10 @@ function NotFoundScreenViewInner({
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.scrollContent}>
-      <Head>
+      <PageHead>
         <title>{t('notFound.title')}</title>
         <meta name="robots" content="noindex" />
-      </Head>
+      </PageHead>
 
       <MySurface
         elevation="soft/down/small"

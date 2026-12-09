@@ -8,6 +8,7 @@ import type { ThemeType } from '@/theme/theme-context'
 import { useTheme, useThemedStyles } from '@/theme/theme-context'
 
 import { featuredPaletteOf, type FeaturedPalette } from './constants'
+import { FontFamily } from '@/theme/fonts'
 
 export type PlanComparisonColumn = {
   key: string
@@ -147,11 +148,11 @@ function generateStyles(theme: ThemeType) {
       gap: 4,
     },
     bold: {
-      fontWeight: '700',
+      fontFamily: FontFamily.bold,
     },
     highlightedValue: {
       color: getColor('brand/primary'),
-      fontWeight: '800',
+      fontFamily: FontFamily.bold,
     },
   })
 }

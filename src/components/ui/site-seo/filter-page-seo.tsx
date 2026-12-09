@@ -1,5 +1,5 @@
 import React, { memo } from 'react'
-import Head from 'expo-router/head'
+import { PageHead } from '@/components/ui/page-head'
 
 import { useCanonicalUrl } from '@/hooks/use-canonical-url'
 
@@ -23,10 +23,10 @@ function FilterPageSeoInner({ allowedParams = [] }: FilterPageSeoProps) {
   const { canonicalUrl, shouldNoIndex } = useCanonicalUrl(allowedParams)
 
   return (
-    <Head>
+    <PageHead>
       <link rel="canonical" href={canonicalUrl} />
       {shouldNoIndex ? <meta name="robots" content="noindex, follow" /> : null}
-    </Head>
+    </PageHead>
   )
 }
 

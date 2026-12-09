@@ -34,7 +34,8 @@ function StepItemInner({ index, active, completed, reachable, title, onPress }: 
       accessibilityState={{ selected: active, disabled: !reachable }}
       accessibilityLabel={title}
     >
-      <MyView style={wrapStyle}>
+      {/* Not flattened: when the halo appeared later, Android drew it as a square. */}
+      <MyView style={wrapStyle} collapsable={false}>
         <MyView style={circleStyle}>
           <ConditionRenderer
             when={completed}

@@ -9,6 +9,7 @@
     "loading": "Loading",
     "disabled": "Disabled",
     "back": "Back",
+    "retry": "Retry",
     "comingSoon": "Coming soon",
     "unsavedChanges": {
       "title": "Discard unsaved changes?",

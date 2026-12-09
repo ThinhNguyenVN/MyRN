@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native'
 
 import type { ThemeType } from '@/theme/theme-context'
+import { FontFamily } from '@/theme/fonts'
 
 export function generateStyles(theme: ThemeType) {
   const { getColor, getSpacing, getRadius } = theme
@@ -72,7 +73,7 @@ export function generateStyles(theme: ThemeType) {
     },
     circleText: {
       color: getColor('text/active/secondary'),
-      fontWeight: '700',
+      fontFamily: FontFamily.bold,
     },
     circleTextOnActive: {
       color: getColor('brand/white'),
@@ -85,7 +86,7 @@ export function generateStyles(theme: ThemeType) {
     },
     labelActive: {
       color: getColor('fill/active/primary'),
-      fontWeight: '600',
+      fontFamily: FontFamily.medium,
     },
     labelIdle: {
       color: getColor('text/active/secondary'),

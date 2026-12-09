@@ -40,9 +40,15 @@ import MyPressable from '@/components/elements/my-pressable'
 import { isAndroid, isWeb } from '@/constants/dimensions'
 import { useTheme, useThemedStyles } from '@/theme/theme-context'
 import { useIsMobileSize } from '@/hooks/dimenstions-hooks'
+import { useKeyboardHeight } from '@/hooks/use-keyboard-height'
 
 import type { MyBottomSheetProps, MyBottomSheetRef } from './type'
-import { ANDROID_MATERIAL_SHEET_MAX_WIDTH, generateStyles } from './styles'
+import {
+  ANDROID_MATERIAL_SHEET_MAX_WIDTH,
+  NATIVE_SHEET_FOOTER_ALLOWANCE,
+  NATIVE_SHEET_HEADER_ALLOWANCE,
+  generateStyles,
+} from './styles'
 
 /** Re-export cho các nơi cũ wrap content bằng BottomSheetView/ScrollView. */
 export { BottomSheetView, BottomSheetScrollView } from '@expo/ui/community/bottom-sheet'
@@ -197,11 +203,12 @@ const MyBottomSheet = forwardRef<MyBottomSheetRef, MyBottomSheetProps>(
     },
     ref,
   ) => {
-    const { getColor } = useTheme()
+    const { getColor, insets } = useTheme()
     const bottomSheetRef = useRef<BottomSheetModal>(null)
     const styles = useThemedStyles(generateStyles)
     const isMobileSize = useIsMobileSize()
-    const { width: windowWidth } = useWindowDimensions()
+    const keyboardHeight = useKeyboardHeight()
+    const { width: windowWidth, height: windowHeight } = useWindowDimensions()
     /**
      * Native mobile (iOS SwiftUI / Android Material3): BottomSheetModal.
      * Web / Expo Go on wide Android: RN `Modal` — Material3 caps sheet at 640dp and
@@ -380,8 +387,27 @@ const MyBottomSheet = forwardRef<MyBottomSheetRef, MyBottomSheetProps>(
     const sheetBody = useScrollView ? (
       <>
         <BottomSheetScrollView
-          style={styles.nativeScroll}
-          contentContainerStyle={[styles.content, contentContainerStyle]}
+          style={[
+            styles.nativeScroll,
+            // Material3 lifts the sheet above the keyboard and the padding below grows the content;
+            // uncapped, the Android sheet reached the very top and drew its title under the status bar.
+            isAndroid && keyboardHeight > 0
+              ? {
+                  maxHeight:
+                    windowHeight -
+                    keyboardHeight -
+                    (insets.top ?? 0) -
+                    NATIVE_SHEET_HEADER_ALLOWANCE -
+                    (footerNode ? NATIVE_SHEET_FOOTER_ALLOWANCE : 0),
+                }
+              : null,
+          ]}
+          contentContainerStyle={[
+            styles.content,
+            contentContainerStyle,
+            // Native sheet does not shrink for the keyboard: pad the end so the last buttons can scroll above it.
+            keyboardHeight > 0 ? { paddingBottom: keyboardHeight } : null,
+          ]}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustContentInsets={false}
           automaticallyAdjustsScrollIndicatorInsets={false}
