@@ -309,7 +309,7 @@ Canonical reference: `todo-list.view.tsx` / `todo-list.container.tsx`.
 - Canonical: login (`login-screen.container.tsx`), todo form. Playground: `…/playground/form.tsx`, `…/playground/text-input.tsx`.
 - `KeyboardProvider` lives once in `src/app/_layout.tsx` — do not nest another provider in the screen.
 - **Do not wrap:** header / chrome search (`ExpandableSearch`), list-toolbar `MySearchInput` at the top of a list (not covered by the keyboard).
-- **Bottom sheet:** keep `useBottomSheetTextInput` on `MyTextInput`; do not replace the sheet scroller with `MyKeyboardAvoiding.ScrollView`. The native `MyBottomSheet` scroll body already pads its end by the keyboard height (`useKeyboardHeight` from `@/hooks/use-keyboard-height`) and, on Android, caps its height so the title stays below the status bar.
+- **Bottom sheet:** keep `useBottomSheetTextInput` on `MyTextInput`; do not replace the sheet scroller with `MyKeyboardAvoiding.ScrollView`. The native `MyBottomSheet` scroll body already pads its end by the keyboard height (`useKeyboardHeight` from `@/hooks/use-keyboard-height`) and, on Android, caps its height so the title stays below the status bar. The RN `Modal` sheet (web, and native when it is not the OS sheet) hosts its own `root` portal, so a date picker or dropdown opened from that sheet draws above it.
 - Sticky form footers stay **outside** the avoiding scroll. Horizontal table scrolls stay RN `ScrollView`.
 - `KeyboardToolbar` (prev/next/done) MUST sit flush on the software keyboard. If the screen has a sticky footer, render `MyKeyboardAvoiding.Toolbar` as the **last child of the full-screen root** (sibling of footer) — not inside the field `ScrollView` (`showToolbar` only when that scroll already fills the window, e.g. login). Do **not** portal the toolbar.
 
@@ -511,8 +511,9 @@ Canonical reference: `todo-list.view.tsx` / `todo-list.container.tsx`.
 (`MyBottomSheet` `desktopPresentation="dialog"`); mobile: bottom sheet. Playground: `dialogs.tsx`.
 
 ### `ChoiceChips`
-`@/components/ui/choice-chips` — single-choice pills (`radio` role). Use **inside dialogs** instead of
-`MyDropdownInput`: its desktop popover is portaled under the dialog's Modal and gets hidden.
+`@/components/ui/choice-chips` — single-choice pills (`radio` role). Use inside a dialog when the
+choice is a short fixed list. A `MyDropdownInput` opened from the RN `Modal` sheet portals into that
+sheet, so it is no longer hidden under the dialog.
 
 ### `InfoRow`
 `@/components/ui/info-row` — one "label: value" line of a detail section (stacked on mobile); renders
