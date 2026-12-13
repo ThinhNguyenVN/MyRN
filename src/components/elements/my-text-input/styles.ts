@@ -99,12 +99,6 @@ export function generateStyles(theme: ThemeType) {
       pointerEvents: 'none' as const,
     },
 
-    suggestions: {
-      flexDirection: 'row' as const,
-      flexWrap: 'wrap' as const,
-      gap: getSpacing('x2'),
-      marginTop: getSpacing('x2'),
-    },
     titleRow: {
       flexDirection: 'row' as const,
       alignItems: 'baseline' as const,

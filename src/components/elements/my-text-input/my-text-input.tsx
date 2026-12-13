@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next'
 import { isNil } from 'lodash'
 
 import { BottomSheetTextInput } from '@/components/elements/my-bottom-sheet'
+import AmountSuggestions from '@/components/ui/amount-suggestions'
 import FormFieldError from '@/components/form/form-field-error'
 import FormFieldLabel from '@/components/form/form-field-label'
 import { useIsMobileSize } from '@/hooks/dimenstions-hooks'
@@ -24,29 +25,11 @@ import {
 } from '@/utils/format-display-number'
 import { getContainerStyle, omitContainerProps, pickContainerProps } from '@/utils/styles'
 
-import MyChip from '../my-chip'
 import MyText from '../my-text'
 import MyView from '../my-view'
 
 import { generateStyles } from './styles'
-import type {
-  AmountSuggestionChipProps,
-  MyTextInputProps,
-  MyTextInputRef,
-  TextInputSize,
-} from './type'
-import { amountSuggestionValues, formatAmountSuggestion } from './utils'
-
-const SuggestionChip = memo(function SuggestionChip({
-  amount,
-  label,
-  onSelect,
-}: AmountSuggestionChipProps) {
-  const handlePress = useCallback(() => onSelect(amount), [amount, onSelect])
-  return (
-    <MyChip label={label} size="medium" type="outlined" elevation="none" onPress={handlePress} />
-  )
-})
+import type { MyTextInputProps, MyTextInputRef, TextInputSize } from './type'
 
 const INPUT_FONT_SIZE = 16
 const INPUT_HEIGHT = 40
@@ -269,11 +252,6 @@ const MyTextInput = memo(
       [onEndIconPress],
     )
 
-    const suggestions = useMemo(() => {
-      if (!amountSuggestions || disabled || typeof value !== 'string') return []
-      return amountSuggestionValues(value)
-    }, [amountSuggestions, disabled, value])
-
     const handleSuggestion = useCallback(
       (amount: string) => {
         onChangeTextProp?.(amount)
@@ -377,17 +355,8 @@ const MyTextInput = memo(
           )}
         </MyView>
 
-        {suggestions.length > 0 ? (
-          <MyView style={styles.suggestions}>
-            {suggestions.map((amount) => (
-              <SuggestionChip
-                key={`amount-suggestion-${amount}`}
-                amount={amount}
-                label={formatAmountSuggestion(amount, i18n.language)}
-                onSelect={handleSuggestion}
-              />
-            ))}
-          </MyView>
+        {amountSuggestions && typeof value === 'string' ? (
+          <AmountSuggestions value={value} disabled={disabled} onSelect={handleSuggestion} />
         ) : null}
 
         {!isNil(maxLength) && !!showCurrentLength && (
