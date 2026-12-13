@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next'
 import { isNil } from 'lodash'
 
 import { BottomSheetTextInput } from '@/components/elements/my-bottom-sheet'
+import AmountSuggestions from '@/components/ui/amount-suggestions'
 import FormFieldError from '@/components/form/form-field-error'
 import FormFieldLabel from '@/components/form/form-field-label'
 import { useIsMobileSize } from '@/hooks/dimenstions-hooks'
@@ -102,6 +103,7 @@ const MyTextInput = memo(
       ignoreValue,
       required = false,
       numberFormat = false,
+      amountSuggestions = false,
       value,
       style: styleProp,
       ...rest
@@ -250,6 +252,16 @@ const MyTextInput = memo(
       [onEndIconPress],
     )
 
+    const handleSuggestion = useCallback(
+      (amount: string) => {
+        onChangeTextProp?.(amount)
+        if (numberFormatOptions) {
+          setDisplayValue(formatDisplayNumber(amount, numberFormatOptions))
+        }
+      },
+      [numberFormatOptions, onChangeTextProp],
+    )
+
     const resolvedValue = numberFormatOptions
       ? (displayValue ??
         formatDisplayNumber(typeof value === 'string' ? value : '', numberFormatOptions))
@@ -342,6 +354,10 @@ const MyTextInput = memo(
             </MyText>
           )}
         </MyView>
+
+        {amountSuggestions && typeof value === 'string' ? (
+          <AmountSuggestions value={value} disabled={disabled} onSelect={handleSuggestion} />
+        ) : null}
 
         {!isNil(maxLength) && !!showCurrentLength && (
           <MyText typography="caption" color="text/active/tertiary" alignSelf={'flex-end'}>

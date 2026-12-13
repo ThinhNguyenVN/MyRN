@@ -28,6 +28,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated'
+import { PortalHost, PortalProvider } from '@gorhom/portal'
 
 import MyIcon from '@/components/elements/my-icon'
 import MyText from '@/components/elements/my-text'
@@ -146,25 +147,32 @@ function RnModalSheetInner({
 
   return (
     <Modal visible={visible} transparent onRequestClose={onRequestClose} animationType="none">
-      <GestureHandlerRootView style={styles.gestureRoot}>
-        <View style={dialog ? styles.dialogOverlay : styles.webSheetOverlay}>
-          <Pressable style={styles.backdropHit} onPress={handleBackdropPress}>
-            <Animated.View style={[styles.backdropFill, backdropAnimatedStyle]} />
-          </Pressable>
-          <Animated.View style={[panelStyle, panelAnimatedStyle]}>
-            <Pressable style={styles.panelInner} onPress={ignorePanelPress}>
-              <GestureDetector gesture={panGesture}>
-                <Animated.View style={styles.dragHandleHit}>
-                  {!dialog && panDownEnabled ? <View style={styles.handle} /> : null}
-                  <View style={styles.dragRegion}>{header}</View>
-                </Animated.View>
-              </GestureDetector>
-              {body}
-              {footer}
+      {/*
+        Popovers (date picker, dropdown) portal to the "root" host, which sits under this Modal:
+        a local "root" host keeps them above the sheet that opened them.
+      */}
+      <PortalProvider shouldAddRootHost={false}>
+        <GestureHandlerRootView style={styles.gestureRoot}>
+          <View style={dialog ? styles.dialogOverlay : styles.webSheetOverlay}>
+            <Pressable style={styles.backdropHit} onPress={handleBackdropPress}>
+              <Animated.View style={[styles.backdropFill, backdropAnimatedStyle]} />
             </Pressable>
-          </Animated.View>
-        </View>
-      </GestureHandlerRootView>
+            <Animated.View style={[panelStyle, panelAnimatedStyle]}>
+              <Pressable style={styles.panelInner} onPress={ignorePanelPress}>
+                <GestureDetector gesture={panGesture}>
+                  <Animated.View style={styles.dragHandleHit}>
+                    {!dialog && panDownEnabled ? <View style={styles.handle} /> : null}
+                    <View style={styles.dragRegion}>{header}</View>
+                  </Animated.View>
+                </GestureDetector>
+                {body}
+                {footer}
+              </Pressable>
+            </Animated.View>
+          </View>
+        </GestureHandlerRootView>
+        <PortalHost name="root" />
+      </PortalProvider>
     </Modal>
   )
 }

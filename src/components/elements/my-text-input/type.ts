@@ -52,4 +52,11 @@ export interface MyTextInputProps
    * Focus selects the whole value so the next keystroke replaces it.
    */
   numberFormat?: boolean | FormatDisplayNumberOptions
+  /**
+   * While the value is a short whole amount, show `AmountSuggestions`
+   * (`@/components/ui/amount-suggestions`): ×1.000 … ×1.000.000 chips
+   * (typing "4" → "4 nghìn" … "4 triệu"; "300.000" → "300 triệu" … "300 tỷ").
+   * Nothing above 300 tỷ. For money fields only.
+   */
+  amountSuggestions?: boolean
 }

@@ -595,6 +595,8 @@
     "mediaListRowMeta": "SKU-001 · In stock",
     "textInputNumberFormat": "Number format (locale)",
     "textInputNumberFormatHint": "Stores canonical digits; displays with grouping.",
+    "textInputAmountSuggestions": "Amount suggestions",
+    "textInputAmountSuggestionsHint": "Type a short number to pick thousand, million, or billion.",
     "imageLockAspectOff": "lockAspectRatio=false (fill box)",
     "imagePickerEmptyTitle": "Tap to pick an image",
     "imagePickerEmptyHint": "JPEG, PNG, GIF, WebP · max 5MB. Web: drag & drop works too.",

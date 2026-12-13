@@ -11,6 +11,18 @@ product finds out what changed since it forked.
 
 ## Unreleased
 
+### Added (from my-store, projects expense amounts)
+- **`AmountSuggestions` (`components/ui/amount-suggestions`):** word chips for a short whole
+  amount (×1.000 … ×1.000.000, "4 nghìn" / "4 triệu" / up to 300 tỷ). `MyTextInput`
+  `amountSuggestions` renders it. Opt-in; not on for every number field. Nothing above 300 tỷ,
+  and nothing once the value is longer or not a whole number.
+
+### Fixed (from my-store, sheet popovers)
+- **`MyBottomSheet` (RN `Modal` branch, web and native):** the sheet wraps its content in a local
+  `PortalProvider` (`shouldAddRootHost={false}` plus its own `root` `PortalHost`), so a date picker
+  or dropdown opened from the sheet renders above it instead of under the `Modal`. The native OS
+  sheet (`BottomSheetModal`) is unchanged.
+
 ### Fixed (mobile smoke test, from my-store PR #153)
 - **`ConfirmationRoot`:** iOS shows the dialog in a `FullWindowOverlay` (a `Modal` cannot present
   over a native SwiftUI sheet, so a confirmation asked from a sheet never showed); the dialog sits in

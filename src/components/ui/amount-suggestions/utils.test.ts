@@ -1,0 +1,37 @@
+import { amountSuggestionValues, formatAmountSuggestion } from './utils'
+
+describe('amountSuggestionValues', () => {
+  it('scales a short amount by thousands', () => {
+    expect(amountSuggestionValues('425')).toEqual(['425000', '4250000', '42500000', '425000000'])
+    expect(amountSuggestionValues('3')).toEqual(['3000', '30000', '300000', '3000000'])
+    expect(amountSuggestionValues('300000')).toEqual([
+      '300000000',
+      '3000000000',
+      '30000000000',
+      '300000000000',
+    ])
+  })
+
+  it('names a suggestion in thousands and millions', () => {
+    expect(formatAmountSuggestion('4000', 'vi')).toBe('4 nghìn')
+    expect(formatAmountSuggestion('40000', 'vi')).toBe('40 nghìn')
+    expect(formatAmountSuggestion('400000', 'vi')).toBe('400 nghìn')
+    expect(formatAmountSuggestion('4000000', 'vi')).toBe('4 triệu')
+    expect(formatAmountSuggestion('4250000', 'vi')).toBe('4,25 triệu')
+    expect(formatAmountSuggestion('1000000000', 'vi')).toBe('1 tỷ')
+    expect(formatAmountSuggestion('300000000', 'vi')).toBe('300 triệu')
+    expect(formatAmountSuggestion('3000000000', 'vi')).toBe('3 tỷ')
+    expect(formatAmountSuggestion('30000000000', 'vi')).toBe('30 tỷ')
+    expect(formatAmountSuggestion('300000000000', 'vi')).toBe('300 tỷ')
+    expect(formatAmountSuggestion('4000', 'en')).toBe('4 thousand')
+    expect(formatAmountSuggestion('4000000', 'en')).toBe('4 million')
+  })
+
+  it('offers nothing for an empty, zero, decimal or already-full amount', () => {
+    expect(amountSuggestionValues('')).toEqual([])
+    expect(amountSuggestionValues('0')).toEqual([])
+    expect(amountSuggestionValues('15.5')).toEqual([])
+    expect(amountSuggestionValues('5000000')).toEqual([])
+    expect(amountSuggestionValues('400000')).not.toContain('400000000000')
+  })
+})

@@ -593,6 +593,8 @@
     "mediaListRowMeta": "SKU-001 · Còn hàng",
     "textInputNumberFormat": "Định dạng số (locale)",
     "textInputNumberFormatHint": "Lưu số canonical; hiển thị có dấu phân nhóm.",
+    "textInputAmountSuggestions": "Gợi ý số tiền",
+    "textInputAmountSuggestionsHint": "Gõ số ngắn để chọn nghìn, triệu hoặc tỷ.",
     "imageLockAspectOff": "lockAspectRatio=false (fill khung)",
     "imagePickerEmptyTitle": "Chạm để chọn ảnh",
     "imagePickerEmptyHint": "JPEG, PNG, GIF, WebP · tối đa 5MB. Web: kéo thả cũng được.",
