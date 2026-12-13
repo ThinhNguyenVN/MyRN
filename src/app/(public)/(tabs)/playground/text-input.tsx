@@ -15,6 +15,7 @@ export default function TextInputScreen() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [amount, setAmount] = useState('1234567.89')
+  const [suggestedAmount, setSuggestedAmount] = useState('')
   const [showError, setShowError] = useState(false)
   return (
     <MyKeyboardAvoiding.ScrollView showToolbar contentContainerStyle={styles.screenContent}>
@@ -116,6 +117,16 @@ export default function TextInputScreen() {
           onChangeText={setAmount}
           numberFormat
           keyboardType="decimal-pad"
+        />
+        <MyTextInput
+          title={t('playground.textInputAmountSuggestions')}
+          subTitle={t('playground.textInputAmountSuggestionsHint')}
+          placeholder="0"
+          value={suggestedAmount}
+          onChangeText={setSuggestedAmount}
+          numberFormat={{ maxFractionDigits: 0, allowNegative: false }}
+          keyboardType="number-pad"
+          amountSuggestions
         />
       </MyView>
     </MyKeyboardAvoiding.ScrollView>

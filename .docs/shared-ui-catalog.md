@@ -247,6 +247,7 @@ Canonical reference: `todo-list.view.tsx` / `todo-list.container.tsx`.
 
 - Path: `@/components/elements/my-text-input`
 - `MyTextInput` alignment: there is no `textAlign` prop (RN ignores it as a `TextInput` prop); right-align a money field and its placeholder with `inputStyle={{ textAlign: 'right' }}`. `numberFormat={{ allowNegative: false }}` drops a typed `-` for amounts that cannot be negative.
+- `amountSuggestions` (money fields only): while the value is 1–6 digits, offer ×1.000 / ×10.000 / ×100.000 / ×1.000.000 chips labeled in words ("4 nghìn" … "4 triệu", up to 300 tỷ). A longer or decimal value shows no chips. Playground: `…/playground/text-input.tsx`.
 
 ### `MySearchInput`
 

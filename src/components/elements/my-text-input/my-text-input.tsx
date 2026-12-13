@@ -24,11 +24,29 @@ import {
 } from '@/utils/format-display-number'
 import { getContainerStyle, omitContainerProps, pickContainerProps } from '@/utils/styles'
 
+import MyChip from '../my-chip'
 import MyText from '../my-text'
 import MyView from '../my-view'
 
 import { generateStyles } from './styles'
-import type { MyTextInputProps, MyTextInputRef, TextInputSize } from './type'
+import type {
+  AmountSuggestionChipProps,
+  MyTextInputProps,
+  MyTextInputRef,
+  TextInputSize,
+} from './type'
+import { amountSuggestionValues, formatAmountSuggestion } from './utils'
+
+const SuggestionChip = memo(function SuggestionChip({
+  amount,
+  label,
+  onSelect,
+}: AmountSuggestionChipProps) {
+  const handlePress = useCallback(() => onSelect(amount), [amount, onSelect])
+  return (
+    <MyChip label={label} size="medium" type="outlined" elevation="none" onPress={handlePress} />
+  )
+})
 
 const INPUT_FONT_SIZE = 16
 const INPUT_HEIGHT = 40
@@ -102,6 +120,7 @@ const MyTextInput = memo(
       ignoreValue,
       required = false,
       numberFormat = false,
+      amountSuggestions = false,
       value,
       style: styleProp,
       ...rest
@@ -250,6 +269,21 @@ const MyTextInput = memo(
       [onEndIconPress],
     )
 
+    const suggestions = useMemo(() => {
+      if (!amountSuggestions || disabled || typeof value !== 'string') return []
+      return amountSuggestionValues(value)
+    }, [amountSuggestions, disabled, value])
+
+    const handleSuggestion = useCallback(
+      (amount: string) => {
+        onChangeTextProp?.(amount)
+        if (numberFormatOptions) {
+          setDisplayValue(formatDisplayNumber(amount, numberFormatOptions))
+        }
+      },
+      [numberFormatOptions, onChangeTextProp],
+    )
+
     const resolvedValue = numberFormatOptions
       ? (displayValue ??
         formatDisplayNumber(typeof value === 'string' ? value : '', numberFormatOptions))
@@ -342,6 +376,19 @@ const MyTextInput = memo(
             </MyText>
           )}
         </MyView>
+
+        {suggestions.length > 0 ? (
+          <MyView style={styles.suggestions}>
+            {suggestions.map((amount) => (
+              <SuggestionChip
+                key={`amount-suggestion-${amount}`}
+                amount={amount}
+                label={formatAmountSuggestion(amount, i18n.language)}
+                onSelect={handleSuggestion}
+              />
+            ))}
+          </MyView>
+        ) : null}
 
         {!isNil(maxLength) && !!showCurrentLength && (
           <MyText typography="caption" color="text/active/tertiary" alignSelf={'flex-end'}>

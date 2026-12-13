@@ -12,6 +12,12 @@ export type TextInputWidth = number | 'auto'
 
 export type TextInputSize = 'small' | 'large'
 
+export type AmountSuggestionChipProps = {
+  amount: string
+  label: string
+  onSelect: (amount: string) => void
+}
+
 export interface MyTextInputProps
   extends
     Omit<TextInputProps, 'style' | 'editable'>,
@@ -52,4 +58,10 @@ export interface MyTextInputProps
    * Focus selects the whole value so the next keystroke replaces it.
    */
   numberFormat?: boolean | FormatDisplayNumberOptions
+  /**
+   * While the value is a short whole amount, offer ×1.000 … ×1.000.000 chips
+   * (typing "4" → "4 nghìn" … "4 triệu"; "300.000" → "300 triệu" … "300 tỷ").
+   * Nothing above 300 tỷ. For money fields only.
+   */
+  amountSuggestions?: boolean
 }
