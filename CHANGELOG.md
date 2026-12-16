@@ -15,7 +15,13 @@ product finds out what changed since it forked.
 - **`AmountSuggestions` (`components/ui/amount-suggestions`):** word chips for a short whole
   amount (×1.000 … ×1.000.000, "4 nghìn" / "4 triệu" / up to 300 tỷ). `MyTextInput`
   `amountSuggestions` renders it. Opt-in; not on for every number field. Nothing above 300 tỷ,
-  and nothing once the value is longer or not a whole number.
+  and nothing for a decimal or a value past 9 digits.
+
+### Fixed (from my-store, amount suggestion chips)
+- **`AmountSuggestions` / `MyTextInput` `amountSuggestions`:** chips stay hidden until the focused
+  value changes, so a prefilled amount does not open them. A field under 220px shows none; a wider
+  field shows as many chips as fit on one line. Up to 9 digits still scale (`3000000` → 3 tỷ, 30 tỷ,
+  300 tỷ). On web, choosing a chip applies the amount before the field blurs.
 
 ### Fixed (from my-store, sheet popovers)
 - **`MyBottomSheet` (RN `Modal` branch, web and native):** the sheet wraps its content in a local

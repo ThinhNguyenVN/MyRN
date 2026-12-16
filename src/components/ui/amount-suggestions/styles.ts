@@ -7,7 +7,7 @@ export function generateStyles(theme: ThemeType) {
   return StyleSheet.create({
     row: {
       flexDirection: 'row',
-      flexWrap: 'wrap',
+      flexWrap: 'nowrap',
       gap: getSpacing('x2'),
       marginTop: getSpacing('x2'),
     },
