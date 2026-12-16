@@ -177,10 +177,12 @@ const MyPressable: React.FC<MyPressableProps> = ({
   const innerLayoutStyle = useMemo(() => {
     const flat = StyleSheet.flatten(style) as Record<string, unknown> | undefined
     if (!flat) return undefined
-    const { flexDirection, alignItems, justifyContent, gap, alignSelf, width, flex } = flat
+    const { flexDirection, alignItems, justifyContent, gap, alignSelf, width, maxWidth, flex } =
+      flat
     const hasLayout =
-      flexDirection || alignItems || justifyContent || gap || alignSelf || width || flex
+      flexDirection || alignItems || justifyContent || gap || alignSelf || width || maxWidth || flex
     if (hasLayout) {
+      // maxWidth too: the outer view does not clip, so a long label would spill out of it.
       return {
         flexDirection,
         alignItems,
@@ -188,6 +190,7 @@ const MyPressable: React.FC<MyPressableProps> = ({
         gap,
         alignSelf,
         width,
+        maxWidth,
         flex,
       } as ViewStyle
     }

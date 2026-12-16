@@ -17,6 +17,11 @@ product finds out what changed since it forked.
   `amountSuggestions` renders it. Opt-in; not on for every number field. Nothing above 300 tỷ,
   and nothing for a decimal or a value past 9 digits.
 
+### Fixed (from my-store, cashbook chips)
+- **`MyPressable`:** `maxWidth` in `style` now reaches the inner view as well, so a long label in
+  a width-capped pressable (e.g. a chip in a table cell) is cut off instead of spilling into the
+  next column.
+
 ### Fixed (from my-store, amount suggestion chips)
 - **`AmountSuggestions` / `MyTextInput` `amountSuggestions`:** chips stay hidden until the focused
   value changes, so a prefilled amount does not open them. A field under 220px shows none; a wider
