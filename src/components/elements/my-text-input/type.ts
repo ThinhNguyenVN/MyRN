@@ -53,10 +53,10 @@ export interface MyTextInputProps
    */
   numberFormat?: boolean | FormatDisplayNumberOptions
   /**
-   * While the value is a short whole amount, show `AmountSuggestions`
-   * (`@/components/ui/amount-suggestions`): ×1.000 … ×1.000.000 chips
-   * (typing "4" → "4 nghìn" … "4 triệu"; "300.000" → "300 triệu" … "300 tỷ").
-   * Nothing above 300 tỷ. For money fields only.
+   * Money chips while the field is focused and the user has typed a whole amount
+   * (`4` → `4 nghìn` … `4 triệu`; `3000000` → `3 tỷ`, `30 tỷ`). The amount already
+   * in the field stays quiet until the next edit. Under 220px: no chips. Otherwise
+   * as many as fit on one line. Nothing above 300 tỷ. Money fields only.
    */
   amountSuggestions?: boolean
 }

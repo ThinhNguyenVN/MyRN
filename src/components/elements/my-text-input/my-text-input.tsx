@@ -1,10 +1,11 @@
-import React, { forwardRef, memo, useCallback, useEffect, useMemo, useState } from 'react'
+import React, { forwardRef, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   TouchableOpacity,
   Platform,
   View,
   TextInput,
   type GestureResponderEvent,
+  type LayoutChangeEvent,
   type ViewStyle,
   type TextStyle,
 } from 'react-native'
@@ -13,7 +14,11 @@ import { useTranslation } from 'react-i18next'
 import { isNil } from 'lodash'
 
 import { BottomSheetTextInput } from '@/components/elements/my-bottom-sheet'
-import AmountSuggestions from '@/components/ui/amount-suggestions'
+import AmountSuggestions, {
+  amountSuggestionLimit,
+  amountSuggestionValues,
+  formatAmountSuggestion,
+} from '@/components/ui/amount-suggestions'
 import FormFieldError from '@/components/form/form-field-error'
 import FormFieldLabel from '@/components/form/form-field-label'
 import { useIsMobileSize } from '@/hooks/dimenstions-hooks'
@@ -131,6 +136,14 @@ const MyTextInput = memo(
     const hasContainerStyle = Object.keys(containerStyle).length > 0
     const viewProps = omitContainerProps(rest as Record<string, unknown>)
     const [isFocused, setIsFocused] = useState(false)
+    // Chips follow a typing session: the amount already in the field stays quiet, and a chip
+    // press hides them. Blur closes the session on the next frame so the chip's press still lands.
+    const focusValueRef = useRef('')
+    const suggestHideFrame = useRef<number | null>(null)
+    const chipAppliedRef = useRef(false)
+    const [suggestionSession, setSuggestionSession] = useState(false)
+    const [suggestionChosen, setSuggestionChosen] = useState(false)
+    const [fieldWidth, setFieldWidth] = useState(0)
     const numberFormatOptions = useMemo(
       () => resolveNumberFormatOptions(numberFormat, i18n.language),
       [i18n.language, numberFormat],
@@ -156,8 +169,20 @@ const MyTextInput = memo(
       )
     }, [isFocused, numberFormatOptions, value])
 
+    const cancelSuggestHide = useCallback(() => {
+      if (suggestHideFrame.current === null) return
+      cancelAnimationFrame(suggestHideFrame.current)
+      suggestHideFrame.current = null
+    }, [])
+
+    useEffect(() => cancelSuggestHide, [cancelSuggestHide])
+
     const handleFocus = useCallback(
       (e: unknown) => {
+        cancelSuggestHide()
+        focusValueRef.current = typeof value === 'string' ? value : ''
+        setSuggestionChosen(false)
+        setSuggestionSession(true)
         setIsFocused(true)
         if (numberFormatOptions) {
           requestAnimationFrame(() => {
@@ -166,31 +191,52 @@ const MyTextInput = memo(
         }
         onFocusProp?.(e as Parameters<NonNullable<typeof onFocusProp>>[0])
       },
-      [numberFormatOptions, onFocusProp],
+      [cancelSuggestHide, numberFormatOptions, onFocusProp, value],
     )
     const handleBlur = useCallback(
       (e: unknown) => {
+        const chipApplied = chipAppliedRef.current
+        chipAppliedRef.current = false
         setIsFocused(false)
-        if (numberFormatOptions && typeof value === 'string') {
+        cancelSuggestHide()
+        suggestHideFrame.current = requestAnimationFrame(() => {
+          suggestHideFrame.current = null
+          setSuggestionSession(false)
+        })
+        // A chip writes the amount on mouse-down, then the field blurs and would paint the old
+        // number back over it.
+        if (!chipApplied && numberFormatOptions && typeof value === 'string') {
           setDisplayValue(formatDisplayNumber(value, numberFormatOptions))
         }
         onBlurProp?.(e as Parameters<NonNullable<typeof onBlurProp>>[0])
       },
-      [numberFormatOptions, onBlurProp, value],
+      [cancelSuggestHide, numberFormatOptions, onBlurProp, value],
     )
 
     const handleChangeText = useCallback(
       (text: string) => {
-        if (!numberFormatOptions) {
+        const next = numberFormatOptions
+          ? sanitizeDisplayNumberInput(text, numberFormatOptions)
+          : null
+        const canonical = next ? next.value : text
+        // A chip writes the field itself. Ignore that echo so the chips stay closed.
+        if (amountSuggestions && canonical !== focusValueRef.current) {
+          setSuggestionChosen(false)
+        }
+        if (!next) {
           onChangeTextProp?.(text)
           return
         }
-        const next = sanitizeDisplayNumberInput(text, numberFormatOptions)
         setDisplayValue(next.display)
         onChangeTextProp?.(next.value)
       },
-      [numberFormatOptions, onChangeTextProp],
+      [amountSuggestions, numberFormatOptions, onChangeTextProp],
     )
+
+    const handleFieldLayout = useCallback((event: LayoutChangeEvent) => {
+      const next = Math.round(event.nativeEvent.layout.width)
+      setFieldWidth((current) => (current === next ? current : next))
+    }, [])
 
     const state: 'default' | 'disabled' | 'error' | 'focus' = error
       ? 'error'
@@ -254,13 +300,35 @@ const MyTextInput = memo(
 
     const handleSuggestion = useCallback(
       (amount: string) => {
+        cancelSuggestHide()
+        chipAppliedRef.current = true
+        focusValueRef.current = amount
+        setSuggestionChosen(true)
+        setSuggestionSession(false)
         onChangeTextProp?.(amount)
         if (numberFormatOptions) {
           setDisplayValue(formatDisplayNumber(amount, numberFormatOptions))
         }
       },
-      [numberFormatOptions, onChangeTextProp],
+      [cancelSuggestHide, numberFormatOptions, onChangeTextProp],
     )
+
+    const suggestionLimit =
+      amountSuggestions && typeof value === 'string'
+        ? amountSuggestionLimit(
+            fieldWidth,
+            amountSuggestionValues(value).map((amount) =>
+              formatAmountSuggestion(amount, i18n.language),
+            ),
+          )
+        : 0
+    const showAmountSuggestions =
+      amountSuggestions &&
+      suggestionSession &&
+      !suggestionChosen &&
+      suggestionLimit > 0 &&
+      typeof value === 'string' &&
+      value !== focusValueRef.current
 
     const resolvedValue = numberFormatOptions
       ? (displayValue ??
@@ -309,6 +377,7 @@ const MyTextInput = memo(
         />
         <MyView
           pointerEvents={passThroughPress ? 'box-none' : 'auto'}
+          onLayout={amountSuggestions ? handleFieldLayout : undefined}
           style={[styles.inputRow, inputRowStateStyle, inputRowStyleProp]}
         >
           {!!startText && (
@@ -355,8 +424,13 @@ const MyTextInput = memo(
           )}
         </MyView>
 
-        {amountSuggestions && typeof value === 'string' ? (
-          <AmountSuggestions value={value} disabled={disabled} onSelect={handleSuggestion} />
+        {showAmountSuggestions && typeof value === 'string' ? (
+          <AmountSuggestions
+            value={value}
+            disabled={disabled}
+            maxCount={suggestionLimit}
+            onSelect={handleSuggestion}
+          />
         ) : null}
 
         {!isNil(maxLength) && !!showCurrentLength && (

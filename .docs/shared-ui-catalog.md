@@ -247,7 +247,7 @@ Canonical reference: `todo-list.view.tsx` / `todo-list.container.tsx`.
 
 - Path: `@/components/elements/my-text-input`
 - `MyTextInput` alignment: there is no `textAlign` prop (RN ignores it as a `TextInput` prop); right-align a money field and its placeholder with `inputStyle={{ textAlign: 'right' }}`. `numberFormat={{ allowNegative: false }}` drops a typed `-` for amounts that cannot be negative.
-- `amountSuggestions` (money fields only): renders `AmountSuggestions` (`@/components/ui/amount-suggestions`). While the value is 1–6 digits, offer ×1.000 / ×10.000 / ×100.000 / ×1.000.000 chips labeled in words ("4 nghìn" … "4 triệu", up to 300 tỷ). A longer or decimal value shows no chips. Use the same component directly when the field is not a `MyTextInput`. Playground: `…/playground/text-input.tsx`.
+- `amountSuggestions` (money fields only): renders `AmountSuggestions` (`@/components/ui/amount-suggestions`). Chips appear only while the field is focused and the user has changed the amount (`4` → "4 nghìn" … "4 triệu"; `3000000` → "3 tỷ", "30 tỷ", up to 300 tỷ). A prefilled value stays quiet. Under 220px: no chips. Otherwise as many as fit on one line. Nothing above 300 tỷ, and nothing for a decimal or past 9 digits. Use the same component directly when the field is not a `MyTextInput` (pass `maxCount` from `amountSuggestionLimit`). Playground: `…/playground/text-input.tsx`.
 
 ### `MySearchInput`
 
