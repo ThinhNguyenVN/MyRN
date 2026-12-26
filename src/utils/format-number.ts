@@ -1,3 +1,5 @@
+import i18next from 'i18next'
+
 /**
  * Shared compact number formatters for UI (triệu / tỷ).
  * Prefer these over raw `toLocaleString` for money and large counts.
@@ -32,6 +34,10 @@ function trimFraction(value: number, maxFractionDigits: number): string {
 }
 
 function unitLabel(kind: 'billion' | 'million' | 'thousand', style: CompactNumberStyle): string {
+  if (i18next.language?.startsWith('en')) {
+    if (style === 'long') return kind
+    return { billion: 'B', million: 'M', thousand: 'K' }[kind]
+  }
   if (style === 'long') {
     if (kind === 'billion') return 'tỷ'
     if (kind === 'million') return 'triệu'

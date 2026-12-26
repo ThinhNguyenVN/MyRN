@@ -23,6 +23,7 @@ const MyCheckbox = memo(function MyCheckbox({
   isLeftLabel = true,
   labelStyle,
   style,
+  accessibilityLabel,
 }: MyCheckboxProps) {
   const { defaultElevation } = useTheme()
   const elevation = elevationProp ?? defaultElevation
@@ -76,6 +77,10 @@ const MyCheckbox = memo(function MyCheckbox({
       disabled={disabled}
       style={[styles.row, style]}
       animatedType={'opacity'}
+      accessibilityRole={type}
+      aria-checked={checked}
+      aria-disabled={disabled}
+      accessibilityLabel={accessibilityLabel}
     >
       {isLeftLabel ? labelNode : null}
       {box}

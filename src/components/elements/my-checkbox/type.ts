@@ -17,4 +17,6 @@ export interface MyCheckboxProps {
   isLeftLabel?: boolean
   labelStyle?: StyleProp<TextStyle>
   style?: StyleProp<ViewStyle>
+  /** Needed when there is no visible `label` (e.g. a cell of a table). */
+  accessibilityLabel?: string
 }

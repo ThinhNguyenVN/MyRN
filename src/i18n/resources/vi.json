@@ -9,6 +9,10 @@
     "loading": "Đang tải",
     "disabled": "Vô hiệu hóa",
     "back": "Quay lại",
+    "searchOpen": "Mở tìm kiếm",
+    "searchClose": "Đóng tìm kiếm",
+    "prevMonth": "Tháng trước",
+    "nextMonth": "Tháng sau",
     "retry": "Thử lại",
     "comingSoon": "Tính năng sắp có",
     "unsavedChanges": {

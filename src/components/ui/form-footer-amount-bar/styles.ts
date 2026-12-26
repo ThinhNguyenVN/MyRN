@@ -35,7 +35,7 @@ export function generateStyles(theme: ThemeType) {
       color: getColor('text/active/secondary'),
     },
     totalValue: {
-      color: getColor('fill/active/primary'),
+      color: getColor('brand/primary'),
       textAlign: 'left',
     },
   })

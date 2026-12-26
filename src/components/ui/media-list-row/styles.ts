@@ -33,7 +33,7 @@ export function generateStyles(theme: ThemeType) {
       gap: getSpacing('x1'),
     },
     title: {
-      color: getColor('fill/active/primary'),
+      color: getColor('brand/primary'),
     },
     subtitle: {
       color: getColor('text/active/tertiary'),

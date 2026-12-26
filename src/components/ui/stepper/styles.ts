@@ -85,7 +85,7 @@ export function generateStyles(theme: ThemeType) {
       paddingHorizontal: getSpacing('x1'),
     },
     labelActive: {
-      color: getColor('fill/active/primary'),
+      color: getColor('brand/primary'),
       fontFamily: FontFamily.medium,
     },
     labelIdle: {

@@ -9,6 +9,8 @@ export type ConfirmedActionParams = {
   title: string
   message: string
   confirmText: string
+  /** Dismiss button; set it when the action itself is a cancel ("Hủy" next to "Hủy đơn"). */
+  cancelText?: string
   successText: string
   errorText: string
   /** Receives the typed reason when `reasonInput` is set (`''` when left empty). */
@@ -37,6 +39,7 @@ export function useServerListConfirmedAction(onSuccess?: () => void) {
       title,
       message,
       confirmText,
+      cancelText,
       successText,
       errorText,
       action,
@@ -50,13 +53,20 @@ export function useServerListConfirmedAction(onSuccess?: () => void) {
           title,
           message,
           confirmText,
+          cancelText,
           type,
           input: reasonInput,
         })
         if (typed === null) return
         reason = typed
       } else {
-        const confirmed = await Confirmation.confirm({ title, message, confirmText, type })
+        const confirmed = await Confirmation.confirm({
+          title,
+          message,
+          confirmText,
+          cancelText,
+          type,
+        })
         if (!confirmed) {
           return
         }

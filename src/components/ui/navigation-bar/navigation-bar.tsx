@@ -1,4 +1,5 @@
 import React, { memo, useCallback, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { LayoutChangeEvent, View } from 'react-native'
 
 import MyButton from '@/components/elements/my-button'
@@ -9,6 +10,9 @@ import type { NavigationBarProps } from './type'
 import { generateStyles } from './styles'
 import { useThemedStyles } from '@/theme/theme-context'
 
+/** Room (incl. bar padding) under which the title moves from bar-centered to slot-centered. */
+const CENTERED_TITLE_MIN_WIDTH = 190
+
 const NavigationBar: React.FC<NavigationBarProps> = ({
   title,
   onBackPress,
@@ -16,6 +20,7 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
   right,
   showBack = false,
 }) => {
+  const { t } = useTranslation()
   const styles = useThemedStyles(generateStyles)
 
   const [barWidth, setBarWidth] = useState(0)
@@ -34,10 +39,14 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
 
   const shouldShowBack = !left && showBack && onBackPress
 
-  const padding = Math.max(leftWidth, rightWidth)
+  /**
+   * Centered on the bar (both sides inset by the widest slot) while that leaves room for a normal
+   * title; otherwise centered between the slots, so several right buttons never cover it.
+   */
+  const widestSlot = Math.max(leftWidth, rightWidth)
+  const isBarCentered = barWidth === 0 || barWidth - widestSlot * 2 >= CENTERED_TITLE_MIN_WIDTH
 
   /**
-   * The title is absolutely centered over the bar, inset by the widest side slot.
    * When a slot grows huge (e.g. expanded search) its box collapses to zero width;
    * native clips it but web keeps painting it over the input — hide instead.
    */
@@ -49,18 +58,33 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
       <MyView style={styles.left} onLayout={onLeftLayout}>
         {left ??
           (shouldShowBack ? (
-            <MyButton.Icon icon="arrow-back" type="secondary" size="small" onPress={onBackPress} />
+            <MyButton.Icon
+              icon="arrow-back"
+              type="secondary"
+              size="small"
+              onPress={onBackPress}
+              accessibilityLabel={t('common.back')}
+            />
           ) : null)}
       </MyView>
-      <View style={styles.contentHeight}>
+      {/* Invisible spacer: gives the bar its height. */}
+      <View
+        style={styles.contentHeight}
+        pointerEvents="none"
+        aria-hidden
+        importantForAccessibility="no-hide-descendants"
+      >
         <MyButton.Icon icon="arrow-back" type="secondary" size="small" onPress={onBackPress} />
       </View>
       <MyView style={styles.center}>
         <MyView
-          style={{
-            paddingRight: padding,
-            paddingLeft: padding,
-          }}
+          style={[
+            styles.titleBox,
+            {
+              paddingRight: isBarCentered ? widestSlot : rightWidth,
+              paddingLeft: isBarCentered ? widestSlot : leftWidth,
+            },
+          ]}
         >
           {!!title && hasTitleRoom ? (
             <MyText typography="subtitle" style={styles.title} numberOfLines={1}>

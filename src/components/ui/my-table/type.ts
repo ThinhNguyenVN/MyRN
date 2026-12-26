@@ -36,7 +36,8 @@ export type MyTableProps<Item, Columns> = {
   onRowPress?: (item: Item) => void
   /** Accessible name of a pressable row (role=link). */
   getRowAccessibilityLabel?: (item: Item) => string
-  /** Never wider than the panel: long nowrap cells truncate instead of widening the table (default: scroll horizontally). */
+  /** Never wider than the panel: long nowrap cells truncate instead of widening the table (default: scroll horizontally).
+   *  A panel narrower than the column floors still scrolls. */
   fitWidth?: boolean
   page: number
   pageSize: number

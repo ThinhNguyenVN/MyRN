@@ -5,11 +5,11 @@ import MySurface from '@/components/elements/my-surface'
 import MyView from '@/components/elements/my-view'
 import { Pagination } from '@/components/ui/pagination'
 import { useMeasuredTableColumns } from '@/hooks/use-measured-table-columns'
-import { useThemedStyles } from '@/theme/theme-context'
+import { useTheme, useThemedStyles } from '@/theme/theme-context'
 
 import { generateStyles } from './styles'
 import type { MyTableProps } from './type'
-import { renderColumnElement } from './utils'
+import { renderColumnElement, resolveTableMinWidth } from './utils'
 
 type TableRowPressableProps<Item> = {
   item: Item
@@ -59,6 +59,7 @@ export function MyTable<Item, Columns>({
   onPageChange,
 }: MyTableProps<Item, Columns>): ReactElement {
   const styles = useThemedStyles(generateStyles)
+  const { getSpacing } = useTheme()
   const { columns: columnVisibility, onTableLayout } = useMeasuredTableColumns(
     resolveColumns,
     fallbackWidth,
@@ -68,13 +69,21 @@ export function MyTable<Item, Columns>({
     (column) => !column.hideWhen || !column.hideWhen(columnVisibility),
   )
 
+  // `fitWidth` follows the card, but never squeezes columns under their floors: then it scrolls.
+  const fitStyle = fitWidth
+    ? [
+        styles.tableFit,
+        { minWidth: resolveTableMinWidth(visibleColumns, getSpacing('x3'), getSpacing('x6')) },
+      ]
+    : null
+
   return (
     <MyView style={styles.tableWidthProbe} onLayout={onTableLayout}>
       <MySurface elevation="soft/down/small" radius="large" style={styles.panel}>
         <ScrollView
           horizontal
           style={styles.tableScroll}
-          contentContainerStyle={[styles.tableScrollContent, fitWidth ? styles.tableFit : null]}
+          contentContainerStyle={[styles.tableScrollContent, fitStyle]}
         >
           <MyView style={styles.tableMin}>
             <MyView style={styles.tableHeader}>

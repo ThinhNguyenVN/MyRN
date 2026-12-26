@@ -63,6 +63,21 @@ export function generateStyles(theme: ThemeType) {
       alignSelf: 'stretch' as const,
       justifyContent: 'center' as const,
     },
+    readOnlyOverlay: {
+      position: 'absolute' as const,
+      top: 0,
+      right: getSpacing('x1'),
+      bottom: 0,
+      // The EditText keeps its theme side padding (4dp); line up with it.
+      left: getSpacing('x1'),
+      justifyContent: 'center' as const,
+    },
+    readOnlyText: {
+      fontSize: 16,
+      // Tall enough for Vietnamese marks under the letter (ọ, ạ).
+      lineHeight: 24,
+      letterSpacing: 0,
+    },
     inputBase: {
       fontSize: 16,
       flex: 1,

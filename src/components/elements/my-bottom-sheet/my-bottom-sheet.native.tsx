@@ -8,8 +8,10 @@ import React, {
   useRef,
   useState,
 } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   Dimensions,
+  Keyboard,
   Modal,
   Pressable,
   ScrollView,
@@ -20,6 +22,7 @@ import {
   type ViewStyle,
 } from 'react-native'
 import Constants from 'expo-constants'
+import { usePathname } from 'expo-router'
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler'
 import Animated, {
   Extrapolation,
@@ -213,6 +216,7 @@ const MyBottomSheet = forwardRef<MyBottomSheetRef, MyBottomSheetProps>(
     },
     ref,
   ) => {
+    const { t } = useTranslation()
     const { getColor, insets } = useTheme()
     const bottomSheetRef = useRef<BottomSheetModal>(null)
     const styles = useThemedStyles(generateStyles)
@@ -237,16 +241,32 @@ const MyBottomSheet = forwardRef<MyBottomSheetRef, MyBottomSheetProps>(
     const asDialog = desktopPresentation === 'dialog' && !isMobileSize
     const panDownEnabled = enablePanDownToClose && pressBackdropToClose && !asDialog
 
+    /** Native sheet is up: `hide()` on a sheet that is already closing rejects ("unable to find view"). */
+    const nativeOpenRef = useRef(false)
+
+    const presentNative = useCallback(() => {
+      nativeOpenRef.current = true
+      // A field left focused behind the sheet brings the keyboard back when the sheet closes.
+      Keyboard.dismiss()
+      bottomSheetRef.current?.present()
+    }, [])
+
+    const dismissNative = useCallback(() => {
+      if (!nativeOpenRef.current) return
+      nativeOpenRef.current = false
+      bottomSheetRef.current?.dismiss()
+    }, [])
+
     const open = useCallback(() => {
       if (useBottomSheet) {
-        bottomSheetRef.current?.present()
+        presentNative()
         return
       }
       if (visibleProp === undefined) {
         modalOpenRef.current = true
         setInternalVisible(true)
       }
-    }, [useBottomSheet, visibleProp])
+    }, [presentNative, useBottomSheet, visibleProp])
 
     /** Nhánh Modal uncontrolled: tắt + báo onClosed/onDismiss như native `onDismiss` (chỉ khi đang mở). */
     const closeInternalModal = useCallback(() => {
@@ -259,13 +279,13 @@ const MyBottomSheet = forwardRef<MyBottomSheetRef, MyBottomSheetProps>(
 
     const close = useCallback(() => {
       if (useBottomSheet) {
-        bottomSheetRef.current?.dismiss()
+        dismissNative()
         return
       }
       if (visibleProp === undefined) {
         closeInternalModal()
       }
-    }, [useBottomSheet, visibleProp, closeInternalModal])
+    }, [closeInternalModal, dismissNative, useBottomSheet, visibleProp])
 
     /**
      * Đóng do TƯƠNG TÁC người dùng (X / backdrop / hệ thống) — báo cha qua onClose/onClosed.
@@ -273,7 +293,7 @@ const MyBottomSheet = forwardRef<MyBottomSheetRef, MyBottomSheetProps>(
      */
     const requestClose = useCallback(() => {
       if (useBottomSheet) {
-        bottomSheetRef.current?.dismiss()
+        dismissNative()
         return
       }
       if (visibleProp !== undefined) {
@@ -281,14 +301,18 @@ const MyBottomSheet = forwardRef<MyBottomSheetRef, MyBottomSheetProps>(
         return
       }
       closeInternalModal()
-    }, [useBottomSheet, visibleProp, onCloseProp, closeInternalModal])
+    }, [closeInternalModal, dismissNative, onCloseProp, useBottomSheet, visibleProp])
 
     useImperativeHandle(ref, () => ({ open, close }), [open, close])
 
     const handleDismiss = useCallback(() => {
+      nativeOpenRef.current = false
+      // Still `visible` for the owner: the sheet was closed by a swipe, the backdrop, X or a route
+      // change. Without this the owner's state stays open and the sheet cannot be opened again.
+      if (visibleProp) onCloseProp?.()
       onClosed?.()
       onDismiss?.()
-    }, [onClosed, onDismiss])
+    }, [onCloseProp, onClosed, onDismiss, visibleProp])
 
     /**
      * `padding: 0` đè lên `padding: '0 16px'` hard-code trong vaul (web polyfill của
@@ -320,6 +344,7 @@ const MyBottomSheet = forwardRef<MyBottomSheetRef, MyBottomSheetProps>(
               style={styles.headerClose}
               onPress={requestClose}
               accessibilityRole="button"
+              accessibilityLabel={t('common.close')}
             >
               <MyIcon name="close" color="icon/active/primary" />
             </MyPressable>
@@ -331,6 +356,7 @@ const MyBottomSheet = forwardRef<MyBottomSheetRef, MyBottomSheetProps>(
       title,
       showClose,
       requestClose,
+      t,
       styles.header,
       styles.headerClose,
       styles.headerTitleWrap,
@@ -342,9 +368,19 @@ const MyBottomSheet = forwardRef<MyBottomSheetRef, MyBottomSheetProps>(
     // Đồng bộ controlled visible cho bottom sheet (mobile)
     React.useEffect(() => {
       if (!useBottomSheet || visibleProp === undefined) return
-      if (visibleProp) bottomSheetRef.current?.present()
-      else bottomSheetRef.current?.dismiss()
-    }, [useBottomSheet, visibleProp])
+      if (visibleProp) presentNative()
+      else dismissNative()
+    }, [dismissNative, presentNative, useBottomSheet, visibleProp])
+
+    // A push or deep link can change the screen while a sheet is open. The sheet floats above every
+    // screen, so close it instead of leaving it over a page it does not belong to.
+    const pathname = usePathname()
+    const pathnameRef = useRef(pathname)
+    React.useEffect(() => {
+      if (pathnameRef.current === pathname) return
+      pathnameRef.current = pathname
+      if (visibleProp !== false) requestClose()
+    }, [pathname, requestClose, visibleProp])
 
     if (!useBottomSheet) {
       /** Mobile responsive: neo đáy; có snapPoints → height cố định (footer luôn sát đáy panel). */
@@ -394,14 +430,16 @@ const MyBottomSheet = forwardRef<MyBottomSheetRef, MyBottomSheetProps>(
       )
     }
 
+    const fitsContent = enableDynamicSizing ?? !snapPoints
     const sheetBody = useScrollView ? (
       <>
         <BottomSheetScrollView
           style={[
             styles.nativeScroll,
-            // Material3 lifts the sheet above the keyboard and the padding below grows the content;
-            // uncapped, the Android sheet reached the very top and drew its title under the status bar.
-            isAndroid && keyboardHeight > 0
+            // The system lifts the sheet above the keyboard and the padding below grows the content.
+            // Uncapped, the Android sheet drew its title under the status bar, and a content-sized
+            // iOS sheet overflowed the space left and cut its title and close button in half.
+            (isAndroid || fitsContent) && keyboardHeight > 0
               ? {
                   maxHeight:
                     windowHeight -
@@ -441,7 +479,7 @@ const MyBottomSheet = forwardRef<MyBottomSheetRef, MyBottomSheetProps>(
         enablePanDownToClose={panDownEnabled}
         style={[style, styles.sheet]}
         backgroundStyle={resolvedBackgroundStyle}
-        enableDynamicSizing={enableDynamicSizing ?? !snapPoints}
+        enableDynamicSizing={fitsContent}
         snapPoints={snapPoints}
         index={index}
         onChange={onChange}

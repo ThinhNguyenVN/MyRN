@@ -1,4 +1,5 @@
 import React, { memo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
 import MyIcon from '@/components/elements/my-icon'
@@ -20,6 +21,7 @@ export const CalendarBase = memo(function CalendarBase({
   onGridLayout,
   onHeaderPress,
 }: CalendarBaseProps) {
+  const { t } = useTranslation()
   const styles = useThemedStyles(generateStyles)
   const rows = getRowsFromCells(cells)
   const monthYearLabel = getMonthYearLabel(currentView)
@@ -27,7 +29,12 @@ export const CalendarBase = memo(function CalendarBase({
   return (
     <View>
       <View style={styles.calendarHeader}>
-        <MyPressable onPress={goPrev} style={styles.calendarPrevNext}>
+        <MyPressable
+          onPress={goPrev}
+          accessibilityRole="button"
+          accessibilityLabel={t('common.prevMonth')}
+          style={styles.calendarPrevNext}
+        >
           <MyIcon name="chevron-back" size={24} color="icon/active/primary" />
         </MyPressable>
         {onHeaderPress ? (
@@ -41,7 +48,12 @@ export const CalendarBase = memo(function CalendarBase({
             {monthYearLabel}
           </MyText>
         )}
-        <MyPressable onPress={goNext} style={styles.calendarPrevNext}>
+        <MyPressable
+          onPress={goNext}
+          accessibilityRole="button"
+          accessibilityLabel={t('common.nextMonth')}
+          style={styles.calendarPrevNext}
+        >
           <MyIcon name="chevron-forward" size={24} color="icon/active/primary" />
         </MyPressable>
       </View>

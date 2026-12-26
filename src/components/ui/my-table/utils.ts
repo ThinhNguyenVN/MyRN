@@ -61,3 +61,16 @@ export function renderColumnElement<Item, Columns>(
     style: [extraStyle, existingStyle, layoutStyle],
   } as Record<string, unknown>)
 }
+
+/** Narrowest width that still shows every given column: their floors + row gaps + side padding. */
+export function resolveTableMinWidth<Item, Columns>(
+  columns: MyTableColumn<Item, Columns>[],
+  gap: number,
+  paddingHorizontal: number,
+): number {
+  const floors = columns.reduce(
+    (total, column) => total + (column.width ?? column.minWidth ?? 0),
+    0,
+  )
+  return floors + gap * Math.max(0, columns.length - 1) + paddingHorizontal * 2
+}

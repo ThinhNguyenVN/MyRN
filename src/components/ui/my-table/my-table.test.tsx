@@ -5,6 +5,7 @@ import { renderWithTheme } from '@/test/render-with-theme'
 
 import { MyTable } from './my-table'
 import type { MyTableColumn } from './type'
+import { resolveTableMinWidth } from './utils'
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -133,5 +134,11 @@ describe('MyTable', () => {
     expect(headerStyle.alignItems).toBe('flex-end')
     expect(cellStyle.textAlign).toBe('right')
     expect(cellStyle.alignItems).toBe('flex-end')
+  })
+})
+
+describe('resolveTableMinWidth', () => {
+  it('adds the column floors, the gaps between them and the side padding', () => {
+    expect(resolveTableMinWidth(columns, 12, 24)).toBe(80 + 120 + 12 + 48)
   })
 })
