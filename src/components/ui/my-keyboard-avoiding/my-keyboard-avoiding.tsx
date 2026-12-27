@@ -1,6 +1,6 @@
-import React, { forwardRef } from 'react'
+import React, { forwardRef, useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Platform, ScrollView } from 'react-native'
+import { Keyboard, Platform, ScrollView } from 'react-native'
 import {
   KeyboardAwareScrollView,
   KeyboardAwareScrollViewRef,
@@ -47,6 +47,26 @@ const MyKeyboardAvoidingScrollView = forwardRef<
   MyKeyboardAvoidingScrollViewRef,
   MyKeyboardAvoidingScrollViewProps
 >(function MyKeyboardAvoidingScrollView({ showToolbar = false, ...rest }, ref) {
+  const nativeRef = useRef<KeyboardAwareScrollViewRef | null>(null)
+  const setNativeRef = useCallback(
+    (node: KeyboardAwareScrollViewRef | null) => {
+      nativeRef.current = node
+      if (typeof ref === 'function') ref(node)
+      else if (ref) ref.current = node
+    },
+    [ref],
+  )
+
+  // The first keyboard of a screen can open before the library knows where the field is, and the
+  // field then stays hidden until the first key press: check once more when the keyboard is up.
+  useEffect(() => {
+    if (Platform.OS === 'web') return undefined
+    const shown = Keyboard.addListener('keyboardDidShow', () => {
+      nativeRef.current?.assureFocusedInputVisible()
+    })
+    return () => shown.remove()
+  }, [])
+
   if (Platform.OS === 'web') {
     return <ScrollView ref={ref as React.RefObject<ScrollView>} {...rest} />
   }
@@ -54,7 +74,7 @@ const MyKeyboardAvoidingScrollView = forwardRef<
   return (
     <>
       <KeyboardAwareScrollView
-        ref={ref as React.RefObject<KeyboardAwareScrollViewRef>}
+        ref={setNativeRef}
         keyboardShouldPersistTaps="always"
         bottomOffset={KEYBOARD_BOTTOM_OFFSET}
         extraKeyboardSpace={KEYBOARD_TOOLBAR_SPACE}

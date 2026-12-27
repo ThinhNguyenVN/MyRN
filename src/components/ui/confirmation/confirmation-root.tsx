@@ -1,6 +1,7 @@
 import React, { forwardRef, useCallback, useImperativeHandle, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { KeyboardAvoidingView, Modal, Platform } from 'react-native'
+import { MODAL_ORIENTATIONS } from '@/constants/dimensions'
 import { FullWindowOverlay } from 'react-native-screens'
 
 import MyAlert from '@/components/elements/my-alert'
@@ -140,6 +141,7 @@ const ConfirmationRoot = forwardRef<ConfirmationRef, object>(function Confirmati
 
   return (
     <Modal
+      supportedOrientations={MODAL_ORIENTATIONS}
       key={openCount}
       visible={visible}
       transparent

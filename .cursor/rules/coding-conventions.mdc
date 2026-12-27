@@ -125,6 +125,7 @@ Do **not** suffix the component function/const name with `Component` (e.g. `Orde
 ## 7. Conditional UI & sheets
 
 - Prefer `ConditionRenderer` when there is a clear `when` + `fallback`.
+- Every RN `Modal` passes `supportedOrientations={MODAL_ORIENTATIONS}` (`@/constants/dimensions`); without it a landscape-only iPad release app crashes when it opens.
 - `MyTextInput` inside `MyBottomSheet` → must use `useBottomSheetTextInput`.
 
 ---

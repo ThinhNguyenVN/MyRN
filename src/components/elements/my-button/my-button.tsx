@@ -98,14 +98,19 @@ const MyButton: React.FC<MyButtonProps> = ({
   )
   const touchableStyle = useMemo(
     () => [
-      width === 'full' ? styles.touchable : null,
+      width === 'full'
+        ? [styles.touchable, size === 'small' ? styles.touchableSmall : styles.touchableLarge]
+        : null,
       ...(widthStyle ? [widthStyle] : []),
       ...(hasContainerPropsStyle ? [containerPropsStyle] : []),
       containerStyle,
     ],
     [
       width,
+      size,
       styles.touchable,
+      styles.touchableSmall,
+      styles.touchableLarge,
       widthStyle,
       hasContainerPropsStyle,
       containerPropsStyle,

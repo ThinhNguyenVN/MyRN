@@ -7,7 +7,7 @@ import MyIcon from '@/components/elements/my-icon'
 import MyPressable from '@/components/elements/my-pressable'
 import MyText from '@/components/elements/my-text'
 import MyView from '@/components/elements/my-view'
-import { isAndroid, isIos } from '@/constants/dimensions'
+import { MODAL_ORIENTATIONS, isAndroid, isIos } from '@/constants/dimensions'
 import { useThemedStyles } from '@/theme/theme-context'
 
 import { generateStyles } from './styles'
@@ -59,6 +59,7 @@ function NativeFullscreenModal({
 
   return (
     <Modal
+      supportedOrientations={MODAL_ORIENTATIONS}
       visible={visible}
       animationType="slide"
       presentationStyle={iosPresentation}

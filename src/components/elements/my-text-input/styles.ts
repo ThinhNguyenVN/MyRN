@@ -1,4 +1,4 @@
-import { MAX_INPUT_WIDTH } from '@/constants/dimensions'
+import { isWeb, MAX_INPUT_WIDTH } from '@/constants/dimensions'
 import { Radius } from '@/theme/radius'
 import type { ThemeType } from '@/theme/theme-context'
 
@@ -81,7 +81,8 @@ export function generateStyles(theme: ThemeType) {
     inputBase: {
       fontSize: 16,
       flex: 1,
-      minWidth: 100,
+      // Web inputs keep their own width, so a narrow field (a table cell) must be able to shrink.
+      minWidth: isWeb ? 0 : 100,
       textAlignVertical: 'top' as const,
     },
     inputAndroidSingleLine: {

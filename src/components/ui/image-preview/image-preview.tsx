@@ -6,6 +6,7 @@ import {
   Modal,
   useWindowDimensions,
 } from 'react-native'
+import { MODAL_ORIENTATIONS } from '@/constants/dimensions'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import MyIcon from '@/components/elements/my-icon'
@@ -132,6 +133,7 @@ export const ImagePreview = memo(function ImagePreview({
 
   return (
     <Modal
+      supportedOrientations={MODAL_ORIENTATIONS}
       visible={visible}
       transparent
       animationType="fade"
