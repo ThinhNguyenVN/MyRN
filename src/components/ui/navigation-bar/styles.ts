@@ -44,6 +44,9 @@ export function generateStyles(theme: ThemeType) {
       justifyContent: 'center',
       zIndex: 2,
     },
+    titleBox: {
+      flex: 1,
+    },
     title: {
       textAlign: 'center',
     },

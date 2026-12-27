@@ -6,6 +6,8 @@ import { MyThemeProvider } from '@/theme/theme-context'
 
 import type { MyBottomSheetProps, MyBottomSheetRef } from './type'
 
+let mockPathname = '/a'
+jest.mock('expo-router', () => ({ usePathname: () => mockPathname }))
 jest.mock('expo-constants', () => ({ __esModule: true, default: { appOwnership: null } }))
 jest.mock('@expo/ui/community/bottom-sheet', () => ({
   BottomSheetModal: () => null,
@@ -190,3 +192,33 @@ describe.each(variants)(
     })
   },
 )
+
+describe.each(variants)('MyBottomSheet %s when the screen changes', (_name, load) => {
+  const MyBottomSheet = load()
+
+  function renderAt(visible: boolean) {
+    const onClose = jest.fn()
+    // The title follows the path only to get past `memo`: the mocked hook cannot trigger a render.
+    const sheet = () => (
+      <MyBottomSheet title={mockPathname} visible={visible} onClose={onClose}>
+        {null}
+      </MyBottomSheet>
+    )
+    mockPathname = '/a'
+    const utils = render(sheet(), { wrapper: Wrapper })
+    return { onClose, goTo: (path: string) => ((mockPathname = path), utils.rerender(sheet())) }
+  }
+
+  it('closes an open sheet', () => {
+    const { onClose, goTo } = renderAt(true)
+    expect(onClose).not.toHaveBeenCalled()
+    goTo('/b')
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaves a closed sheet alone', () => {
+    const { onClose, goTo } = renderAt(false)
+    goTo('/b')
+    expect(onClose).not.toHaveBeenCalled()
+  })
+})

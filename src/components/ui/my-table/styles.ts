@@ -25,7 +25,7 @@ export function generateStyles(theme: ThemeType) {
       minWidth: '100%',
     },
     tableFit: {
-      maxWidth: '100%',
+      width: '100%',
     },
     tableMin: {
       flexGrow: 1,

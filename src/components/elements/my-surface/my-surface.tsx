@@ -117,7 +117,10 @@ const MySurface: React.FC<MySurfaceProps> = ({
 
   // SVG shadow needs a measured size first — before that (one render, right after mount),
   // fall back to Android's native `elevation` shadow so the surface isn't shadowless.
-  const needsSvgShadow = isAndroid && elevation && elevation !== 'none' && w > 0 && h > 0
+  // A see-through surface gets no Android shadow: both kinds paint a grey block behind the content.
+  const hasAndroidShadow =
+    isAndroid && elevation && elevation !== 'none' && resolvedBackgroundColor !== 'transparent'
+  const needsSvgShadow = hasAndroidShadow && w > 0 && h > 0
   const androidPlaceholderElevation = Math.max(
     ANDROID_PLACEHOLDER_ELEVATION_MIN,
     Math.round(blur / ANDROID_PLACEHOLDER_ELEVATION_DIVISOR),
@@ -165,7 +168,7 @@ const MySurface: React.FC<MySurfaceProps> = ({
     }
     if (hasUserOverflowHidden) base.overflow = 'hidden'
 
-    if (isAndroid && !needsSvgShadow) {
+    if (hasAndroidShadow && !needsSvgShadow) {
       base.elevation = androidPlaceholderElevation
     }
     return base
@@ -178,6 +181,7 @@ const MySurface: React.FC<MySurfaceProps> = ({
     borderColor,
     borderStyle,
     hasUserOverflowHidden,
+    hasAndroidShadow,
     needsSvgShadow,
     androidPlaceholderElevation,
   ])

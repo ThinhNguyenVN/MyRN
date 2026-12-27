@@ -11,6 +11,36 @@ product finds out what changed since it forked.
 
 ## Unreleased
 
+### Added (from my-store, production QA)
+- **`usePullRefreshing` (`hooks/use-pull-refreshing`):** true only while a refresh the user pulled for
+  is running. Passing `isFetching` to a list's `refreshing` shows the spinner and its check mark over
+  the first card on every background load.
+- **`useServerListConfirmedAction`:** `cancelText`, for an action that is itself a cancel.
+- **`MyCheckbox`:** `accessibilityLabel`, plus role and checked/disabled state.
+- **i18n:** `common.searchOpen`, `searchClose`, `prevMonth`, `nextMonth`. Copy them with the kit files.
+
+### Fixed (from my-store, production QA)
+- **`MyBottomSheet`:** native: opening dismisses the keyboard (it came back over the page when the
+  sheet closed), `hide()` is called once per opening (a second call rejected), and a content-sized
+  iOS sheet no longer loses its title above the keyboard. Native and web: an open sheet closes when
+  the route changes. Native with `visible`: a swipe, the backdrop, X or a route change now calls
+  `onClose` (only `onClosed` ran, so the owner's state stayed open and the sheet could not be opened
+  again). **Tests that render it must mock `usePathname` from `expo-router`.**
+- **`MyTextInput` (Android, single line):** a long hint, or a dropdown value, is one ellipsized line
+  instead of wrapping inside the 40px field or losing its first letters.
+- **`MySurface` (Android):** no shadow on a transparent surface; it painted a grey block.
+- **`MyKeyboardAvoiding`:** the toolbar's Done button is translated, and the last field and submit
+  button clear the toolbar as well as the keyboard.
+- **`NavigationBar`:** several right buttons no longer cover the title.
+- **`MyTable` `fitWidth`:** scrolls sideways when the panel is narrower than the column floors
+  instead of squeezing them. Tables without `fitWidth` are unchanged.
+- **Accent text token:** `Stepper`, `MediaListRow` and `FormFooterAmountBar` color accent text with
+  `brand/primary` instead of `fill/active/primary`. Same color here; a product that gives dark mode
+  its own fill color for buttons keeps readable text.
+- **`format-number`:** English shows K/M/B and thousand/million/billion.
+- **Screen readers:** labels on the back button, sheet close button, date fields, calendar arrows,
+  dropdown trigger and expandable search.
+
 ### Added (from my-store, projects expense amounts)
 - **`AmountSuggestions` (`components/ui/amount-suggestions`):** word chips for a short whole
   amount (×1.000 … ×1.000.000, "4 nghìn" / "4 triệu" / up to 300 tỷ). `MyTextInput`

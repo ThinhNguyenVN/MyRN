@@ -8,6 +8,7 @@ import React, {
   useRef,
   useState,
 } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   Dimensions,
   Modal,
@@ -18,6 +19,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native'
+import { usePathname } from 'expo-router'
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler'
 import Animated, {
   Extrapolation,
@@ -200,6 +202,7 @@ const MyBottomSheet = forwardRef<MyBottomSheetRef, MyBottomSheetProps>(
     },
     ref,
   ) => {
+    const { t } = useTranslation()
     const styles = useThemedStyles(generateStyles)
     /** Controlled mode: cha truyền visible — state nội bộ chỉ dùng khi không controlled. */
     const [internalVisible, setInternalVisible] = useState(false)
@@ -263,6 +266,7 @@ const MyBottomSheet = forwardRef<MyBottomSheetRef, MyBottomSheetProps>(
               style={styles.headerClose}
               onPress={requestClose}
               accessibilityRole="button"
+              accessibilityLabel={t('common.close')}
             >
               <MyIcon name="close" color="icon/active/primary" />
             </MyPressable>
@@ -274,11 +278,22 @@ const MyBottomSheet = forwardRef<MyBottomSheetRef, MyBottomSheetProps>(
       title,
       showClose,
       requestClose,
+      t,
       styles.header,
       styles.headerClose,
       styles.headerTitleWrap,
       styles.headerTitle,
     ])
+
+    // A deep link can change the screen while a sheet is open. The sheet floats above every screen, so
+    // close it instead of leaving it over a page it does not belong to.
+    const pathname = usePathname()
+    const pathnameRef = useRef(pathname)
+    useEffect(() => {
+      if (pathnameRef.current === pathname) return
+      pathnameRef.current = pathname
+      if (visibleProp !== false) requestClose()
+    }, [pathname, requestClose, visibleProp])
 
     /** Mobile responsive: neo đáy; có snapPoints → height cố định (footer luôn sát đáy panel). */
     const windowHeight = Dimensions.get('window').height

@@ -2,6 +2,7 @@ import React, { forwardRef, memo, useCallback, useEffect, useMemo, useRef, useSt
 import {
   TouchableOpacity,
   Platform,
+  StyleSheet,
   View,
   TextInput,
   type GestureResponderEvent,
@@ -340,12 +341,31 @@ const MyTextInput = memo(
     // 40px field, so the EditText counts as vertically scrollable and keeps the touch — a swipe
     // starting on any input did not scroll the page. Single-line fields drop it and centre instead.
     const isAndroidSingleLine = Platform.OS === 'android' && !rest.multiline
+    // The EditText wraps a long hint onto a second line inside the 40px field, whatever
+    // `numberOfLines` says, and cuts a long value mid-letter or scrolls to its end. A read-only
+    // field draws the text as one ellipsized line instead (like iOS); the value only when the
+    // caller asks for one line (dropdown trigger). An editable field only draws its hint this way,
+    // and only when it is controlled (we must know it is empty).
+    const overlayText = !isAndroidSingleLine
+      ? undefined
+      : resolvedValue
+        ? wrapReadOnlyInput && rest.numberOfLines === 1
+          ? resolvedValue
+          : undefined
+        : wrapReadOnlyInput || (value !== undefined && !ignoreValue && !numberFormatOptions)
+          ? rest.placeholder
+          : undefined
     const inputElement = (
       <TextInputComponent
         ref={ref as any}
         {...viewProps}
+        // The hint is drawn beside the field, so name the field for TalkBack.
+        accessibilityLabel={
+          rest.accessibilityLabel ?? (overlayText ? title || rest.placeholder : undefined)
+        }
+        placeholder={overlayText ? undefined : rest.placeholder}
         pointerEvents={passThroughPress ? 'none' : 'auto'}
-        value={ignoreValue ? undefined : resolvedValue}
+        value={ignoreValue ? undefined : overlayText ? '' : resolvedValue}
         editable={!disabled && editable}
         selectTextOnFocus={Boolean(numberFormatOptions)}
         onFocus={handleFocus}
@@ -395,11 +415,29 @@ const MyTextInput = memo(
               {startIcon}
             </TouchableOpacity>
           )}
-          {wrapReadOnlyInput ? (
+          {isAndroidSingleLine ? (
             // Android ignores pointerEvents on the native EditText: a read-only field (e.g. a
             // dropdown trigger) kept the touch, so a swipe starting on it did not scroll the page.
-            <View pointerEvents="none" style={styles.readOnlyInputWrap}>
+            <View
+              pointerEvents={passThroughPress ? 'none' : 'auto'}
+              style={styles.readOnlyInputWrap}
+            >
               {inputElement}
+              {overlayText ? (
+                <View pointerEvents="none" style={styles.readOnlyOverlay}>
+                  <MyText
+                    typography="body"
+                    numberOfLines={1}
+                    style={[
+                      styles.readOnlyText,
+                      { textAlign: StyleSheet.flatten(inputStyle)?.textAlign },
+                      { color: resolvedValue ? stateColors.value : stateColors.placeholder },
+                    ]}
+                  >
+                    {overlayText}
+                  </MyText>
+                </View>
+              ) : null}
             </View>
           ) : (
             inputElement

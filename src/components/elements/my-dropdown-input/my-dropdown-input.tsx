@@ -472,6 +472,11 @@ const MyDropdownInput = memo(function MyDropdownInput({
       <MyPressable
         onPress={openPicker}
         disabled={isPickerDisabled}
+        // Web renders this role as a <button> around the <input>, which is invalid HTML.
+        accessibilityRole={isNative ? 'button' : undefined}
+        accessibilityLabel={[title, isWaiting && !hasSelection ? waitPlaceholder : displayText]
+          .filter(Boolean)
+          .join(', ')}
         haptic={false}
         animatedType="opacity"
         style={styles.triggerPressable}

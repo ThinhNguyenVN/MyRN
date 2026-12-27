@@ -1,4 +1,5 @@
 import React, { memo, useCallback, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Keyboard, useWindowDimensions } from 'react-native'
 import Animated, {
   Easing,
@@ -35,10 +36,11 @@ function ExpandableSearch({
   expanded,
   onExpandedChange,
   expandedWidth: expandedWidthProp,
-  searchAccessibilityLabel = 'Search',
-  closeAccessibilityLabel = 'Close search',
+  searchAccessibilityLabel,
+  closeAccessibilityLabel,
   autoFocus = true,
 }: ExpandableSearchProps) {
+  const { t } = useTranslation()
   const styles = useThemedStyles(generateStyles)
   const { insets } = useTheme()
   const { width: windowWidth } = useWindowDimensions()
@@ -104,7 +106,7 @@ function ExpandableSearch({
           size="small"
           elevation="none"
           onPress={handleClose}
-          accessibilityLabel={closeAccessibilityLabel}
+          accessibilityLabel={closeAccessibilityLabel ?? t('common.searchClose')}
           style={styles.closeButton}
         />
       ) : (
@@ -116,7 +118,7 @@ function ExpandableSearch({
             size="small"
             elevation="none"
             onPress={handleOpen}
-            accessibilityLabel={searchAccessibilityLabel}
+            accessibilityLabel={searchAccessibilityLabel ?? t('common.searchOpen')}
           />
         </MyView>
       )}

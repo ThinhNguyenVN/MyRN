@@ -8,6 +8,7 @@ import { formatDate } from '@/components/elements/my-date-picker/calendar-utils'
 import MyIcon from '@/components/elements/my-icon'
 import MyPressable from '@/components/elements/my-pressable'
 import MyTextInput from '@/components/elements/my-text-input'
+import { isWeb } from '@/constants/dimensions'
 import { useThemedStyles } from '@/theme/theme-context'
 
 import { generateStyles } from './styles'
@@ -40,7 +41,16 @@ const DatePickerTrigger = memo(function DatePickerTrigger({
   }))
 
   return (
-    <MyPressable onPress={openPicker} disabled={disabled} haptic={false} animatedType="opacity">
+    <MyPressable
+      onPress={openPicker}
+      disabled={disabled}
+      haptic={false}
+      animatedType="opacity"
+      accessibilityRole={isWeb ? undefined : 'button'}
+      accessibilityLabel={
+        isWeb ? undefined : [title, displayText || placeholder].filter(Boolean).join(', ')
+      }
+    >
       <MyTextInput
         title={title}
         value={displayText}
