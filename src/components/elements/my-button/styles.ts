@@ -54,6 +54,9 @@ export const generateStyles = (theme: ThemeType) => {
     touchable: {
       flex: 1,
     },
+    // `flex: 1` alone collapses to 0 in a column with a fixed height (native): the button vanished.
+    touchableSmall: { minHeight: BUTTON_SMALL_HEIGHT },
+    touchableLarge: { minHeight: BUTTON_LARGE_HEIGHT },
     iconButtonSmall: {
       width: BUTTON_SMALL_HEIGHT,
       height: BUTTON_SMALL_HEIGHT,

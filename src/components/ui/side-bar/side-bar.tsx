@@ -1,5 +1,11 @@
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react'
-import { ScrollView, View } from 'react-native'
+import {
+  ScrollView,
+  View,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native'
 import { usePathname } from 'expo-router'
 import Animated, {
   cancelAnimation,
@@ -72,6 +78,9 @@ function SideBarInner({
   const moveHighlightToIndexRef = useRef<(index: number) => void>(() => undefined)
   const selectionSeqRef = useRef(0)
   const activeIndexRef = useRef(-1)
+  const listRef = useRef<ScrollView>(null)
+  const listOffsetRef = useRef(0)
+  const [listHeight, setListHeight] = useState(0)
 
   const internalCollapseProgress = useSharedValue(collapsed ? 1 : 0)
   const collapseProgress: SharedValue<number> = collapseProgressProp ?? internalCollapseProgress
@@ -183,6 +192,28 @@ function SideBarInner({
     }
     moveHighlightToIndex(activeIndex)
   }, [activeIndex, collapsed, moveHighlightToIndex])
+
+  // Keep the current row visible: on a short window the last groups start below the fold.
+  useEffect(() => {
+    if (activeIndex < 0 || listHeight === 0) {
+      return
+    }
+    const top = computeSidebarHighlightY(data, activeIndex, collapsed)
+    const offset = listOffsetRef.current
+    if (top >= offset && top + ITEM_ROW_HEIGHT <= offset + listHeight) {
+      return
+    }
+    const y = Math.max(0, top - (listHeight - ITEM_ROW_HEIGHT) / 2)
+    listRef.current?.scrollTo({ y, animated: false })
+  }, [activeIndex, collapsed, data, listHeight])
+
+  const handleListLayout = (event: LayoutChangeEvent) => {
+    setListHeight(event.nativeEvent.layout.height)
+  }
+
+  const handleListScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    listOffsetRef.current = event.nativeEvent.contentOffset.y
+  }
 
   useEffect(() => {
     return () => {
@@ -298,7 +329,14 @@ function SideBarInner({
       fillParent
     >
       {header ? <View style={styles.header}>{header}</View> : null}
-      <ScrollView style={styles.listScrollView} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        ref={listRef}
+        style={styles.listScrollView}
+        showsVerticalScrollIndicator={false}
+        onLayout={handleListLayout}
+        onScroll={handleListScroll}
+        scrollEventThrottle={16}
+      >
         {listContent}
       </ScrollView>
       {footer ? <View style={styles.footer}>{footer}</View> : null}

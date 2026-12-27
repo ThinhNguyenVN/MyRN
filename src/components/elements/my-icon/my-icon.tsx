@@ -2,13 +2,16 @@ import React, { memo } from 'react'
 import { Ionicons } from '@expo/vector-icons'
 
 import { useTheme } from '@/theme/theme-context'
-import type { IconColorType } from '@/theme/colors'
+import type { ColorToken, IconColorType } from '@/theme/colors'
 
 import MyView from '../my-view'
 import type { MyIconProps } from './type'
 
 const DEFAULT_SIZE = 20
 const DEFAULT_COLOR_TOKEN: IconColorType = 'icon/active/primary'
+
+/** A theme token (`icon/…`, `brand/primary`, …); anything else is a raw colour. */
+const COLOR_TOKEN = /^(icon|brand|text|fill|border)\//
 
 const MyIcon: React.FC<MyIconProps> = ({
   name,
@@ -18,7 +21,7 @@ const MyIcon: React.FC<MyIconProps> = ({
   ...rest
 }) => {
   const { getColor } = useTheme()
-  const resolvedColor = color.startsWith('icon/') ? getColor(color as IconColorType) : color
+  const resolvedColor = COLOR_TOKEN.test(color) ? getColor(color as ColorToken) : color
 
   return (
     <MyView {...rest} style={style}>

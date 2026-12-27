@@ -11,6 +11,20 @@ product finds out what changed since it forked.
 
 ## Unreleased
 
+### Fixed (from my-store, tablet QA)
+- **`MODAL_ORIENTATIONS` (`constants/dimensions`):** every kit `Modal` now passes it as
+  `supportedOrientations`. The iOS default is portrait only, so an iPad app locked to landscape
+  crashed when a sheet, confirmation, drawer or image preview opened. **Products: pass it to your own
+  `Modal`s too.**
+- **`MyButton` `width="full"` (native):** keeps its 40/44px height in a column with a fixed height;
+  it collapsed to 0 and disappeared.
+- **`MyKeyboardAvoiding.ScrollView` (native):** the first field focused on a screen is scrolled above
+  the keyboard; it stayed hidden until the first key press.
+- **`MyIcon`:** `color` accepts every theme token (`brand/…`, `text/…`, `fill/…`, `border/…`), not
+  only `icon/…`.
+- **`MyTextInput` (web):** a narrow field, such as a table cell, can shrink below 100px.
+- **`SideBar`:** scrolls the current item into view when the window is too short for the whole list.
+
 ### Added (from my-store, production QA)
 - **`usePullRefreshing` (`hooks/use-pull-refreshing`):** true only while a refresh the user pulled for
   is running. Passing `isFetching` to a list's `refreshing` shows the spinner and its check mark over

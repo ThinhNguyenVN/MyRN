@@ -1,4 +1,4 @@
-import { Dimensions, Platform } from 'react-native'
+import { Dimensions, Platform, type ModalProps } from 'react-native'
 
 export const BREAKPOINT_DESKTOP = 768
 
@@ -35,3 +35,13 @@ export const MAX_CHAT_WIDTH = 900
 export const isIos = Platform.OS === 'ios'
 export const isAndroid = Platform.OS === 'android'
 export const isWeb = Platform.OS === 'web'
+
+/**
+ * Pass to every React Native `Modal`. Its iOS default is portrait only: in an app locked to
+ * landscape (a tablet build) no orientation is shared and the release app crashes when it opens.
+ */
+export const MODAL_ORIENTATIONS: ModalProps['supportedOrientations'] = [
+  'portrait',
+  'landscape-left',
+  'landscape-right',
+]

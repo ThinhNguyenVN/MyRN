@@ -149,6 +149,7 @@ Form production: wrap **scroll chứa field** bằng `MyKeyboardAvoiding.ScrollV
 - Phân nhánh **kích thước**: `useIsMobileSize()` / `isMobileSize` từ dimensions hooks/constants.
 - **Không** dùng `Platform.OS` để quyết định mobile/desktop layout.
 - `Platform.OS` chỉ cho API/platform-native (picker engine, permission, …).
+- Mọi RN `Modal` phải truyền `supportedOrientations={MODAL_ORIENTATIONS}` (`@/constants/dimensions`): thiếu là app iPad khoá ngang bản release bị crash khi mở.
 
 ---
 

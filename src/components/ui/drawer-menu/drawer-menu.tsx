@@ -1,5 +1,6 @@
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { Modal, Pressable, StyleSheet } from 'react-native'
+import { MODAL_ORIENTATIONS } from '@/constants/dimensions'
 import Animated, {
   Easing,
   runOnJS,
@@ -121,7 +122,14 @@ function DrawerMenuInner({
   if (!mounted) return null
 
   return (
-    <Modal visible transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
+    <Modal
+      supportedOrientations={MODAL_ORIENTATIONS}
+      visible
+      transparent
+      animationType="none"
+      onRequestClose={onClose}
+      statusBarTranslucent
+    >
       <Animated.View
         style={[styles.backdrop, backdropAnimatedStyle]}
         pointerEvents={visible ? 'auto' : 'none'}

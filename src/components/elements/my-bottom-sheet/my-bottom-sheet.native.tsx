@@ -41,7 +41,7 @@ import MyIcon from '@/components/elements/my-icon'
 import MyText from '@/components/elements/my-text'
 import MyView from '@/components/elements/my-view'
 import MyPressable from '@/components/elements/my-pressable'
-import { isAndroid, isWeb } from '@/constants/dimensions'
+import { MODAL_ORIENTATIONS, isAndroid, isWeb } from '@/constants/dimensions'
 import { useTheme, useThemedStyles } from '@/theme/theme-context'
 import { useIsMobileSize } from '@/hooks/dimenstions-hooks'
 import { useKeyboardHeight } from '@/hooks/use-keyboard-height'
@@ -155,7 +155,13 @@ function RnModalSheetInner({
   }, [onRequestClose, pressBackdropToClose])
 
   return (
-    <Modal visible={visible} transparent onRequestClose={onRequestClose} animationType="none">
+    <Modal
+      supportedOrientations={MODAL_ORIENTATIONS}
+      visible={visible}
+      transparent
+      onRequestClose={onRequestClose}
+      animationType="none"
+    >
       {/*
         Popovers (date picker, dropdown) portal to the "root" host, which sits under this Modal:
         a local "root" host keeps them above the sheet that opened them.
