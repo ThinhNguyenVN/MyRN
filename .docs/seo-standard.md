@@ -120,9 +120,10 @@ empty, in `dist/*.html`.
 
 **Fixed for `(public)` web routes (2026-09-14)**: `AppInitGate` in `_layout.tsx` no
 longer blocks on web — it only still blocks on native (`if (!isInitialized && !isWeb)
-return null`). So on web, the whole `(public)` route tree — screen body content, per-
-screen `<Head>` overrides, `<JsonLd>`, `<FilterPageSeo>` — renders immediately and *is*
-present in the static-exported HTML, without waiting for hydration. Auth/fonts/locale
+return null`). So on web, the body of every `(public)` route — screen content and
+`<JsonLd>` — renders immediately and *is* present in the static-exported HTML, without
+waiting for hydration. `<Head>` tags (`PageHead`, `FilterPageSeo`) are not: since SDK 58
+they only apply after hydration (see the table above). Auth/fonts/locale
 still resolve progressively after hydration via the same `useAppInit()` call; there's a
 brief window on web where content renders with default locale/system font before those
 settle — acceptable for a public/marketing/catalog surface.
@@ -134,9 +135,10 @@ login. This avoids Redux's `isAuthenticated` initial value (`false`) bouncing an
 already-signed-in user to `/login` for a moment. Protected routes aren't meant to be
 crawled anyway, so this doesn't affect SEO.
 
-**Rule: any component that needs to appear in the static-exported `<head>` or body for a
-`(public)` route just needs to render normally now** — no special placement required
-beyond staying inside `(public)`. `SiteSeo` still renders above `AppInitGate` entirely
+**Rule: body content (including `<JsonLd>`) of a `(public)` route just needs to render
+normally** — no special placement beyond staying inside `(public)`. Static `<head>` tags
+must come from the route's `generateMetadata()` or `+html.tsx`; that includes a canonical
+or `noindex` that crawlers without JavaScript must see. `SiteSeo` still renders above `AppInitGate` entirely
 (covers `(private)` and native too, where the per-route content itself is still gated).
 `+html.tsx` remains the way to set attributes on `<html>` itself (see next section).
 
