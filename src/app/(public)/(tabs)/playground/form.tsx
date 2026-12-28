@@ -199,7 +199,7 @@ function FormBody({ scrollToField }: { scrollToField: (name: string) => void }) 
         type="primary"
         text={t('playground.formComplete')}
         width="full"
-        onPress={handleSubmit(onSubmit, onInvalid)}
+        onPress={() => void handleSubmit(onSubmit, onInvalid)()}
         style={styles.submitBtn}
       />
     </View>

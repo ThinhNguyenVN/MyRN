@@ -1,6 +1,6 @@
 import React, { memo, useCallback } from 'react'
 
-import { router, useSegments } from 'expo-router'
+import { useCanGoBack, useRouter, useSegments } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 
 import { unsavedChanges } from '@/hooks/unsaved-changes-registry'
@@ -34,6 +34,8 @@ const NavigationBarHeader: React.FC<NavigationBarHeaderProps & NavigationBarHead
   fallbackBackHref,
 }) => {
   const { t } = useTranslation()
+  const router = useRouter()
+  const routerCanGoBack = useCanGoBack()
   const segments = useSegments()
   const currentSegment = segments[1]
   const defaultTitleKey =
@@ -42,7 +44,7 @@ const NavigationBarHeader: React.FC<NavigationBarHeaderProps & NavigationBarHead
   const title = options?.title ?? translatedTitle
 
   const stackCanGoBack = canPopWithinStack(navigation)
-  const canGoBackForSlots = stackCanGoBack || Boolean(fallbackBackHref) || router.canGoBack()
+  const canGoBackForSlots = stackCanGoBack || Boolean(fallbackBackHref) || routerCanGoBack
 
   const handleBack = useCallback(() => {
     // 1) Pop within this nested stack (list → create/edit).
@@ -62,7 +64,7 @@ const NavigationBarHeader: React.FC<NavigationBarHeaderProps & NavigationBarHead
         if (confirmed) router.navigate(fallbackBackHref)
       })
     }
-  }, [fallbackBackHref, navigation, stackCanGoBack])
+  }, [fallbackBackHref, navigation, router, stackCanGoBack])
 
   const left = options?.headerLeft?.({ canGoBack: canGoBackForSlots })
   const right = options?.headerRight?.({ canGoBack: canGoBackForSlots })

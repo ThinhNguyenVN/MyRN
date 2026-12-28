@@ -1,6 +1,6 @@
 import React, { forwardRef, useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Keyboard, Platform, ScrollView } from 'react-native'
+import { Keyboard, Platform, ScrollView, type ScrollViewInstance } from 'react-native'
 import {
   KeyboardAwareScrollView,
   KeyboardAwareScrollViewRef,
@@ -68,7 +68,7 @@ const MyKeyboardAvoidingScrollView = forwardRef<
   }, [])
 
   if (Platform.OS === 'web') {
-    return <ScrollView ref={ref as React.RefObject<ScrollView>} {...rest} />
+    return <ScrollView ref={ref as React.Ref<ScrollViewInstance>} {...rest} />
   }
 
   return (

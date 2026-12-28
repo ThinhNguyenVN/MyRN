@@ -153,8 +153,11 @@ const MyPressable: React.FC<MyPressableProps> = ({
           ('ctrlKey' in e && e.ctrlKey) ||
           ('shiftKey' in e && e.shiftKey)
         const isLeftClick = !('button' in e) || e.button === undefined || e.button === 0
+        const currentTarget: unknown = e.currentTarget
         const target =
-          e.currentTarget && 'target' in e.currentTarget ? e.currentTarget.target : undefined
+          typeof currentTarget === 'object' && currentTarget && 'target' in currentTarget
+            ? currentTarget.target
+            : undefined
         const isSelfTarget = [undefined, null, '', 'self'].includes(target as string | null)
         if (!hasModifierKey && isLeftClick && isSelfTarget) {
           e.preventDefault?.()

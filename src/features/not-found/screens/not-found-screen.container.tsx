@@ -1,4 +1,4 @@
-import { usePathname, useRouter } from 'expo-router'
+import { useCanGoBack, usePathname, useRouter } from 'expo-router'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -16,6 +16,7 @@ import { NotFoundScreenView } from './not-found-screen.view'
 export default function NotFoundScreenContainer() {
   const { t } = useTranslation()
   const router = useRouter()
+  const canGoBack = useCanGoBack()
   const pathname = usePathname()
   const isAuthenticated = useAppSelector(selectIsAuthenticated)
 
@@ -32,7 +33,7 @@ export default function NotFoundScreenContainer() {
       pathname={pathname}
       primaryActionLabel={isAuthenticated ? t('notFound.goHome') : t('notFound.goLogin')}
       onPrimaryActionPress={handlePrimaryActionPress}
-      canGoBack={router.canGoBack()}
+      canGoBack={canGoBack}
       onBackPress={handleBackPress}
     />
   )

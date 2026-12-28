@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { FlatList, Keyboard, Platform, View } from 'react-native'
+import { FlatList, Keyboard, Platform, View, type ViewInstance } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { isNil } from 'lodash'
 import { useTranslation } from 'react-i18next'
@@ -188,7 +188,7 @@ const MyDropdownInput = memo(function MyDropdownInput({
     if (hasMore && !loadingMore) onEndReached?.()
   }, [hasMore, loadingMore, onEndReached])
 
-  const triggerRef = useRef<View>(null)
+  const triggerRef = useRef<ViewInstance>(null)
   const flashListRef = useRef<FlashListRef<DropdownOption>>(null)
   const webListRef = useRef<FlatList<DropdownOption>>(null)
   const chevronRotation = useSharedValue(0)
@@ -599,7 +599,7 @@ const MyDropdownInput = memo(function MyDropdownInput({
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={listHeader}
           ListEmptyComponent={emptySearch}
-          ListFooterComponent={loadMoreRow}
+          ListFooterComponent={loadMoreRow ?? undefined}
           onEndReached={isRemote ? handleEndReached : undefined}
           onEndReachedThreshold={0.4}
           initialScrollIndex={selectedIndex > 0 && filterQuery === '' ? selectedIndex : undefined}
@@ -623,7 +623,7 @@ const MyDropdownInput = memo(function MyDropdownInput({
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={listHeader}
         ListEmptyComponent={emptySearch}
-        ListFooterComponent={loadMoreRow}
+        ListFooterComponent={loadMoreRow ?? undefined}
         onEndReached={isRemote ? handleEndReached : undefined}
         onEndReachedThreshold={0.4}
         initialScrollIndex={selectedIndex > 0 && filterQuery === '' ? selectedIndex : undefined}

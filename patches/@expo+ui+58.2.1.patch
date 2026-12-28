@@ -1,0 +1,14 @@
+diff --git a/node_modules/@expo/ui/android/src/main/java/expo/modules/ui/ModalBottomSheetView.kt b/node_modules/@expo/ui/android/src/main/java/expo/modules/ui/ModalBottomSheetView.kt
+index d43f4db..374c593 100644
+--- a/node_modules/@expo/ui/android/src/main/java/expo/modules/ui/ModalBottomSheetView.kt
++++ b/node_modules/@expo/ui/android/src/main/java/expo/modules/ui/ModalBottomSheetView.kt
+@@ -173,6 +173,9 @@ fun FunctionalComposableScope.ModalBottomSheetContent(
+     contentColor = resolvedContentColor,
+     scrimColor = resolvedScrimColor,
+     sheetGesturesEnabled = props.sheetGesturesEnabled,
++    // Default Material3 SheetMaxWidth (640.dp) clips RN content on Fold/tablet
++    // because @expo/ui lays the host at full window width.
++    sheetMaxWidth = androidx.compose.ui.unit.Dp.Unspecified,
+     dragHandle = when {
+       dragHandleSlotView != null -> {
+         { with(UIComposableScope()) { with(dragHandleSlotView) { Content() } } }

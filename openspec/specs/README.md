@@ -14,7 +14,7 @@ Only open a capability here when you are **changing that capability** (e.g. edit
 
 | Capability | Meaning for product AI |
 |------------|------------------------|
-| `expo-sdk-57-runtime` | App targets Expo SDK 57 — do not downgrade casually |
+| `expo-runtime` | App targets Expo SDK 58 — do not downgrade casually; checks required after an upgrade |
 | `expo-router-navigation-imports` | Navigation import conventions for Expo Router |
 | `expo-ui-system-presentation` | Hybrid UI: brand `My*` stay custom; Expo UI only behind sheet/wheel facades |
 | `my-bottom-sheet-expo-ui` | Use `MyBottomSheet` facade; features must not import `@expo/ui` |

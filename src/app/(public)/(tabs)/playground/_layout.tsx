@@ -28,7 +28,7 @@ import { generateStyles } from '@/features/playground/styles'
 
 /** Deep links (e.g. /playground/bottom-sheet) get `index` under them so Back returns to the menu. */
 export const unstable_settings = {
-  initialRouteName: 'index',
+  anchor: 'index',
 }
 
 const screenOptions = {
@@ -118,7 +118,6 @@ export default function PlaygroundLayout() {
   if (!showSidebar) {
     return (
       <Stack
-        initialRouteName="index"
         screenOptions={({ route }) => {
           const isMyListRoute = route.name === 'my-list/index'
           return {
@@ -161,7 +160,6 @@ export default function PlaygroundLayout() {
       </Animated.View>
       <Animated.View style={[styles.contentContainer, contentAnimatedStyle]} collapsable={false}>
         <Stack
-          initialRouteName="buttons"
           screenOptions={({ route }) => {
             const isButtonsRoute = route.name === 'buttons'
             const isMyListRoute = route.name === 'my-list/index'

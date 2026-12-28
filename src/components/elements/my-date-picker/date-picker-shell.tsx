@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useMemo, useRef, useState } from 'react'
-import { Keyboard, View } from 'react-native'
+import { Keyboard, View, type ViewInstance } from 'react-native'
 
 import MyBottomSheet, {
   BottomSheetView,
@@ -28,7 +28,7 @@ const DatePickerShell = memo(function DatePickerShell({
   const styles = useThemedStyles(generateStyles)
   const isMobile = useIsMobileSize()
   const sheetRef = useRef<MyBottomSheetRef>(null)
-  const triggerRef = useRef<View>(null)
+  const triggerRef = useRef<ViewInstance>(null)
   const [open, setOpen] = useState(false)
   const [triggerLayout, setTriggerLayout] = useState<{
     x: number

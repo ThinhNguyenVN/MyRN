@@ -8,9 +8,9 @@ const hasPackages = fs.existsSync(path.join(__dirname, 'packages'))
 module.exports = {
   preset: '@react-native/jest-preset',
   roots: hasPackages ? ['<rootDir>/src', '<rootDir>/packages'] : ['<rootDir>/src'],
-  // Forces `react-native-worklets` (reanimated 4's native runtime) to resolve its non-`.native.ts`
-  // module under Jest, since there's no real native module bridge in this test environment.
-  resolver: 'react-native-worklets/jest/resolver.js',
+  // Reanimated's resolver (it wraps the worklets one): both libraries must resolve their
+  // non-`.native.ts` modules, since there's no native module bridge under Jest.
+  resolver: 'react-native-reanimated/jest/resolver.js',
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   moduleNameMapper: {
     '^@/assets/.*$': '<rootDir>/src/test/file-mock.js',
@@ -25,7 +25,7 @@ module.exports = {
     '\\.(ttf|otf|woff|woff2|png|jpg|jpeg|gif|webp|svg)$': '<rootDir>/src/test/file-mock.js',
   },
   transformIgnorePatterns: [
-    'node_modules/(?!(jest-)?react-native|@react-native|expo(nent)?|@expo(nent)?/.*|expo-.*|@expo/.*|@unimodules/.*|unimodules|@mswjs/.*|msw|until-async|@reduxjs/.*|redux|react-redux|immer|reselect)',
+    'node_modules/(?!(jest-)?react-native|@react-native|@shopify/flash-list|expo(nent)?|@expo(nent)?/.*|expo-.*|@expo/.*|@unimodules/.*|unimodules|@mswjs/.*|msw|until-async|@reduxjs/.*|redux|react-redux|immer|reselect)',
   ],
   testPathIgnorePatterns: ['/node_modules/', '/dist/', '/build/'],
 }
