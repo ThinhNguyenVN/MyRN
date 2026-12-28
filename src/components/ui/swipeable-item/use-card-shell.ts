@@ -7,6 +7,7 @@ import { isAndroid, isIos, isWeb } from '@/constants/dimensions'
 import { getElevation, type ElevationToken } from '@/theme/elevation'
 import { Radius } from '@/theme/radius'
 import { useTheme } from '@/theme/theme-context'
+import type { Mutable } from '@/types/styles'
 
 /** Corner radius shared by `clip` (styles.ts) and both card-shell layers — keep all three in
  *  sync, since the shell's shadow/border must trace the exact same rounded rect `clip` clips
@@ -46,7 +47,7 @@ export function useCardShell(
   const shadowLayerStyle = useMemo((): ViewStyle => {
     if (!hasElevation) return {}
     const { blur, opacity, dx, dy } = getElevation(elevation as ElevationToken)
-    const base: ViewStyle = {
+    const base: Mutable<ViewStyle> = {
       borderRadius: CARD_SHELL_RADIUS,
       backgroundColor: getColor('fill/background/tertiary'),
       // A view with an opaque backgroundColor + borderRadius clips its own shadow by default

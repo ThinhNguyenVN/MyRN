@@ -16,7 +16,7 @@ Without these, do scope-lock / ask — do not invent a product:
 
 ## What is already ready (baseline)
 
-- Expo SDK 57 shell (iOS / Android / Web)
+- Expo SDK 58 shell (iOS / Android / Web)
 - Theme + `My*` kit — prefer `shared-ui-catalog.md`
 - `auth` + `todo` = **structure references only** (not required product features)
 - RTK Query / Redux / form / i18n patterns — `data-state-standard.md`

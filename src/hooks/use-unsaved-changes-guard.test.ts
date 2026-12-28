@@ -5,20 +5,17 @@ import { Confirmation } from '@/components/ui/confirmation'
 import { unsavedChanges } from './unsaved-changes-registry'
 import { useUnsavedChangesGuard } from './use-unsaved-changes-guard'
 
-type PreventCallback = (options: { data: { action: { type: string } } }) => void
+type PreventCallback = (options: { repeat: () => void }) => void
 
-const mockNavigation = {
-  dispatch: jest.fn(),
-  addListener: jest.fn(),
-}
+const mockNavigation = { addListener: jest.fn() }
 const mockPrevent: { enabled: boolean; callback: PreventCallback | null } = {
   enabled: false,
   callback: null,
 }
 let mockFocusListener: (() => void) | null = null
 
-jest.mock('expo-router', () => ({ useNavigation: () => mockNavigation }))
-jest.mock('expo-router/react-navigation', () => ({
+jest.mock('expo-router', () => ({
+  useNavigation: () => mockNavigation,
   usePreventRemove: (enabled: boolean, callback: PreventCallback) => {
     mockPrevent.enabled = enabled
     mockPrevent.callback = callback
@@ -29,7 +26,7 @@ jest.mock('@/i18n', () => ({ i18n: { t: (key: string) => key } }))
 jest.mock('./unsaved-changes-browser', () => ({ syncBrowserLeaveGuard: jest.fn() }))
 
 const confirmMock = Confirmation.confirm as jest.Mock
-const backAction = { data: { action: { type: 'GO_BACK' } } }
+const blockedBack = { repeat: jest.fn() }
 
 /** Lets `confirmDiscard().then(...)` settle. */
 const flush = () => act(async () => {})
@@ -37,7 +34,7 @@ const flush = () => act(async () => {})
 describe('useUnsavedChangesGuard', () => {
   beforeEach(() => {
     confirmMock.mockReset()
-    mockNavigation.dispatch.mockReset()
+    blockedBack.repeat.mockReset()
     mockNavigation.addListener.mockReset()
     mockNavigation.addListener.mockImplementation((_event: string, listener: () => void) => {
       mockFocusListener = listener
@@ -60,11 +57,11 @@ describe('useUnsavedChangesGuard', () => {
     expect(mockPrevent.enabled).toBe(true)
     expect(unsavedChanges.isDirty()).toBe(true)
 
-    act(() => mockPrevent.callback?.(backAction))
+    act(() => mockPrevent.callback?.(blockedBack))
     await flush()
 
     expect(confirmMock).toHaveBeenCalledTimes(1)
-    expect(mockNavigation.dispatch).toHaveBeenCalledWith(backAction.data.action)
+    expect(blockedBack.repeat).toHaveBeenCalledTimes(1)
     expect(mockPrevent.enabled).toBe(false)
     unmount()
   })
@@ -73,10 +70,10 @@ describe('useUnsavedChangesGuard', () => {
     confirmMock.mockResolvedValue(false)
     const { unmount } = renderHook(() => useUnsavedChangesGuard(true))
 
-    act(() => mockPrevent.callback?.(backAction))
+    act(() => mockPrevent.callback?.(blockedBack))
     await flush()
 
-    expect(mockNavigation.dispatch).not.toHaveBeenCalled()
+    expect(blockedBack.repeat).not.toHaveBeenCalled()
     expect(mockPrevent.enabled).toBe(true)
     unmount()
   })
@@ -87,10 +84,10 @@ describe('useUnsavedChangesGuard', () => {
     // Container: save ok → `unsavedChanges.allowLeave()` → `router.replace` before any re-render.
     const stalePreventCallback = mockPrevent.callback
     unsavedChanges.allowLeave()
-    stalePreventCallback?.(backAction)
+    stalePreventCallback?.(blockedBack)
 
     expect(confirmMock).not.toHaveBeenCalled()
-    expect(mockNavigation.dispatch).toHaveBeenCalledWith(backAction.data.action)
+    expect(blockedBack.repeat).toHaveBeenCalledTimes(1)
     unmount()
   })
 

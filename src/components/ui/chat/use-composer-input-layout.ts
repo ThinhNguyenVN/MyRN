@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   useWindowDimensions,
-  type NativeSyntheticEvent,
-  type TextInputContentSizeChangeEventData,
-  type TextInputScrollEvent,
+  type ScrollEvent,
+  type TextInputContentSizeChangeEvent,
 } from 'react-native'
 import { Gesture } from 'react-native-gesture-handler'
 import { useKeyboardState, useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller'
@@ -130,7 +129,7 @@ export function useComposerInputLayout() {
   )
 
   const handleContentSizeChange = useCallback(
-    (event: NativeSyntheticEvent<TextInputContentSizeChangeEventData>) => {
+    (event: TextInputContentSizeChangeEvent) => {
       applyMeasuredHeight(event.nativeEvent.contentSize.height)
     },
     [applyMeasuredHeight],
@@ -173,7 +172,7 @@ export function useComposerInputLayout() {
   }, [animateExpandIcon, collapseComposer, composerMaxHeight, isExpanded, setExpandedMinHeight])
 
   const handleInputScroll = useCallback(
-    (event: TextInputScrollEvent) => {
+    (event: ScrollEvent) => {
       const offsetY = event.nativeEvent?.contentOffset?.y
       if (typeof offsetY === 'number') {
         inputScrollY.value = offsetY

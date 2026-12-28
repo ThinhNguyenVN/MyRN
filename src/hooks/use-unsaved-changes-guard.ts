@@ -1,5 +1,4 @@
-import { useNavigation } from 'expo-router'
-import { usePreventRemove } from 'expo-router/react-navigation'
+import { useNavigation, usePreventRemove } from 'expo-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { unsavedChanges } from './unsaved-changes-registry'
@@ -51,16 +50,16 @@ export function useUnsavedChangesGuard(isDirty: boolean): { allowLeave: () => vo
     [navigation],
   )
 
-  usePreventRemove(isDirty && !released, ({ data }) => {
+  usePreventRemove(isDirty && !released, ({ repeat }) => {
     // `allowLeave()` was called in this same tick, before the re-render turned prevention off.
     if (releasedRef.current) {
-      navigation.dispatch(data.action)
+      repeat()
       return
     }
     void unsavedChanges.confirmDiscard().then((confirmed) => {
       if (!confirmed) return
       allowLeave()
-      navigation.dispatch(data.action)
+      repeat()
     })
   })
 

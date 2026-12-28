@@ -1,3 +1,6 @@
+/** React Native 0.87+ style types are read-only; use this for a style object built step by step. */
+export type Mutable<T> = { -readonly [K in keyof T]: T[K] }
+
 export const flexAlignMap = {
   start: 'flex-start' as const,
   end: 'flex-end' as const,

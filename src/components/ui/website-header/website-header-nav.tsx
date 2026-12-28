@@ -1,5 +1,5 @@
 import React, { memo, useCallback } from 'react'
-import { router } from 'expo-router'
+import { useCanGoBack, useRouter } from 'expo-router'
 
 import { unsavedChanges } from '@/hooks/unsaved-changes-registry'
 
@@ -25,9 +25,11 @@ const WebsiteHeaderNav: React.FC<WebsiteHeaderNavProps & WebsiteHeaderNavExtraPr
   hideBackButton = false,
   fallbackBackHref,
 }) => {
+  const router = useRouter()
+  const routerCanGoBack = useCanGoBack()
   const title = typeof options?.title === 'string' ? options.title : ''
   const stackCanGoBack = canPopWithinStack(navigation)
-  const canGoBack = stackCanGoBack || Boolean(fallbackBackHref) || router.canGoBack()
+  const canGoBack = stackCanGoBack || Boolean(fallbackBackHref) || routerCanGoBack
   const showBack = !hideBackButton && canGoBack
 
   const handleBack = useCallback(() => {
@@ -46,7 +48,7 @@ const WebsiteHeaderNav: React.FC<WebsiteHeaderNavProps & WebsiteHeaderNavExtraPr
         if (confirmed) router.navigate(fallbackBackHref)
       })
     }
-  }, [fallbackBackHref, navigation, stackCanGoBack])
+  }, [fallbackBackHref, navigation, router, stackCanGoBack])
 
   const right = options?.headerRight?.({ canGoBack })
 

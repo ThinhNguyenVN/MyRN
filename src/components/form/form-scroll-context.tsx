@@ -1,16 +1,9 @@
 import React, { createContext, useCallback, useRef } from 'react'
-import {
-  findNodeHandle,
-  Platform,
-  type StyleProp,
-  UIManager,
-  View,
-  type ViewStyle,
-} from 'react-native'
+import { Platform, type StyleProp, View, type ViewInstance, type ViewStyle } from 'react-native'
 
 const SCROLL_PADDING = 80
 
-type ViewRef = View | null
+type ViewRef = ViewInstance | null
 
 export interface FormScrollContextValue {
   registerFieldRef: (name: string, view: ViewRef) => void
@@ -43,7 +36,7 @@ export function FormScrollProvider({
   children,
 }: FormScrollProviderProps) {
   const fieldRefsMap = useRef<Record<string, ViewRef>>({})
-  const scrollContentRef = useRef<View | null>(null)
+  const scrollContentRef = useRef<ViewInstance | null>(null)
 
   const registerFieldRef = useCallback((name: string, view: ViewRef) => {
     fieldRefsMap.current[name] = view
@@ -69,18 +62,9 @@ export function FormScrollProvider({
           return
         }
 
-        const viewNode = findNodeHandle(view)
-        const contentNode = findNodeHandle(contentView)
-        if (viewNode === null || contentNode === null) return
-
-        UIManager.measureLayout(
-          viewNode,
-          contentNode,
-          () => {},
-          (_x, y) => {
-            scrollView.scrollTo({ y: Math.max(0, y - scrollPadding), animated: true })
-          },
-        )
+        view.measureLayout(contentView, (_x, y) => {
+          scrollView.scrollTo({ y: Math.max(0, y - scrollPadding), animated: true })
+        })
       }
       requestAnimationFrame(() => {
         requestAnimationFrame(run)

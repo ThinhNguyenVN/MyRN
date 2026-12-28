@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Keyboard, Platform, View } from 'react-native'
+import { Keyboard, Platform, View, type ViewInstance } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { isNil } from 'lodash'
 
@@ -41,7 +41,7 @@ const MyWheelPicker = memo(function MyWheelPicker({
   const useSheet = useIsMobile()
   const wheelEngine = resolveWheelPickerEngine(Platform.OS)
   const sheetRef = useRef<MyBottomSheetRef>(null)
-  const triggerRef = useRef<View>(null)
+  const triggerRef = useRef<ViewInstance>(null)
   const confirmHandlerRef = useRef<() => void>(() => {})
   const [open, setOpen] = useState(false)
   const [triggerLayout, setTriggerLayout] = useState<{

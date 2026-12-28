@@ -1,5 +1,5 @@
 import { memo, useCallback, useRef, useState } from 'react'
-import { View } from 'react-native'
+import { View, type ViewInstance } from 'react-native'
 
 import MyButton from '@/components/elements/my-button'
 import MyIcon from '@/components/elements/my-icon'
@@ -76,7 +76,7 @@ function ProfileMenuButtonInner({
   accessibilityLabel,
 }: ProfileMenuButtonProps) {
   const styles = useThemedStyles(generateStyles)
-  const triggerRef = useRef<View>(null)
+  const triggerRef = useRef<ViewInstance>(null)
   const [isOpen, setIsOpen] = useState(false)
   const [triggerLayout, setTriggerLayout] = useState<TriggerLayout | null>(null)
   const hasHeader = Boolean(displayName || subtitle)

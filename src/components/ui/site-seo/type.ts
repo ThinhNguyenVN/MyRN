@@ -21,3 +21,8 @@ export type SeoConfig = {
   organization: SeoOrganizationConfig
   sitemapRoutes: string[]
 }
+
+export interface JsonLdProps {
+  /** Output of `buildProductJsonLd` / `buildBreadcrumbJsonLd` (`src/utils/product-json-ld.ts`), or any plain schema.org object. */
+  data: Record<string, unknown>
+}

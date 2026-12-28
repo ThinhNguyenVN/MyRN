@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
+import type { ImageProps } from 'expo-image'
 import { Alert, ScrollView, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 
@@ -95,7 +96,10 @@ export default function HeroLandingKitScreen() {
     [handleContactPress],
   )
 
-  const heroImages = useMemo(() => DEMO_SLIDES.map((slide) => slide.image), [])
+  const heroImages = useMemo(
+    () => DEMO_SLIDES.map((slide) => slide.image as ImageProps['source']),
+    [],
+  )
   const heroHeight = isMobileSize ? 460 : 740
 
   return (

@@ -2,9 +2,9 @@ import React, { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef }
 import {
   TextInput,
   View,
-  type NativeSyntheticEvent,
   type TextInputProps,
-  type TextInputSubmitEditingEventData,
+  type TextInputInstance,
+  type TextInputSubmitEditingEvent,
   type TextStyle,
 } from 'react-native'
 
@@ -64,7 +64,7 @@ function MyChatComposerInput({
 }: MyChatComposerInputProps) {
   const styles = useThemedStyles(generateStyles)
   const { getColor } = useTheme()
-  const inputRef = useRef<TextInput>(null)
+  const inputRef = useRef<TextInputInstance>(null)
   const onEnterSendRef = useRef(onEnterSend)
   const grownHeight = Math.max(minHeight, Math.min(contentHeight, lockedHeight))
   const isEmpty = (inputProps.value ?? '').length === 0
@@ -116,7 +116,7 @@ function MyChatComposerInput({
   }, [onEnterSend])
 
   const handleSubmitEditing = useCallback(
-    (_event: NativeSyntheticEvent<TextInputSubmitEditingEventData>) => {
+    (_event: TextInputSubmitEditingEvent) => {
       onEnterSend?.()
     },
     [onEnterSend],

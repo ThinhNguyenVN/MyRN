@@ -1,5 +1,5 @@
 import React, { memo, useCallback } from 'react'
-import { View } from 'react-native'
+import { View, type ViewInstance } from 'react-native'
 import type { FieldPath, FieldValues } from 'react-hook-form'
 
 import FormFieldError from './form-field-error'
@@ -25,7 +25,7 @@ function MyFormFieldInner<TFieldValues extends FieldValues>({
   const showErrorVisual = !!error || externalInvalid
 
   const setFieldRef = useCallback(
-    (r: View | null) => {
+    (r: ViewInstance | null) => {
       registerFieldRef(name as string, r)
       if (r === null) unregisterFieldRef(name as string)
     },

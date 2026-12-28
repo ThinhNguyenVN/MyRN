@@ -1,5 +1,6 @@
 import { PageHead } from '@/components/ui/page-head'
 import { useLocalSearchParams } from 'expo-router'
+import type { Metadata } from 'expo-router/server'
 
 import MyText from '@/components/elements/my-text'
 import MyView from '@/components/elements/my-view'
@@ -30,6 +31,26 @@ export async function generateStaticParams() {
   return slugs.map((slug) => ({ slug }))
 }
 
+function getCanonicalUrl(slug: string) {
+  return `https://example.com/playground/static-seo-demo/${slug}`
+}
+
+/** `<head>` tags of the static HTML. `<PageHead>` below only updates them after hydration. */
+export function generateMetadata(
+  _request: unknown,
+  params: Record<string, string | string[]>,
+): Metadata {
+  const item = getDemoItemBySlug(String(params.slug))
+  if (!item) return { robots: { index: false } }
+
+  return {
+    title: item.name,
+    description: item.description,
+    alternates: { canonical: getCanonicalUrl(item.slug) },
+    openGraph: { title: item.name, description: item.description, images: item.imageUrl },
+  }
+}
+
 export default function StaticSeoDemoScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>()
   // Synchronous, build-time lookup — no useEffect, no RTK Query hook. This is what makes
@@ -44,7 +65,7 @@ export default function StaticSeoDemoScreen() {
     )
   }
 
-  const canonicalUrl = `https://example.com/playground/static-seo-demo/${item.slug}`
+  const canonicalUrl = getCanonicalUrl(item.slug)
 
   return (
     <MyView>

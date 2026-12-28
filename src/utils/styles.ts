@@ -1,4 +1,4 @@
-import { ContainerStyleProps, flexAlignMap, FlexAlignKey } from '@/types/styles'
+import { ContainerStyleProps, flexAlignMap, FlexAlignKey, Mutable } from '@/types/styles'
 import { isNil } from 'lodash'
 import { ViewStyle } from 'react-native'
 
@@ -37,8 +37,8 @@ export const CONTAINER_STYLE_KEYS: (keyof ContainerStyleProps)[] = [
 ]
 
 /** Chuyển ContainerStyleProps thành ViewStyle. */
-export function getContainerStyle(props: Partial<ContainerStyleProps>): ViewStyle {
-  const s: ViewStyle = {}
+export function getContainerStyle(props: Partial<ContainerStyleProps>): Mutable<ViewStyle> {
+  const s: Mutable<ViewStyle> = {}
   const map = (v: FlexAlignKey | undefined) => (v ? flexAlignMap[v] : undefined)
   const mapJustify = (v: ContainerStyleProps['justifyContent']) =>
     isNil(v) ? undefined : v in flexAlignMap ? flexAlignMap[v as FlexAlignKey] : v

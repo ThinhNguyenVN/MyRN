@@ -2,7 +2,7 @@
 
 **A platform template for building universal React Native + Expo apps — one codebase ships iOS, Android, and Web, and one command turns it into a new product.**
 
-Built on Expo SDK 57, React Native 0.86, React 19, and TypeScript. `my-rn` isn't a sample app you delete and rewrite — it's the paved road every product forks from and stays in sync with.
+Built on Expo SDK 58, React Native 0.88, React 19, and TypeScript. `my-rn` isn't a sample app you delete and rewrite — it's the paved road every product forks from and stays in sync with.
 
 ## What makes this different
 

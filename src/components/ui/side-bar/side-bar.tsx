@@ -5,6 +5,7 @@ import {
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
+  type ScrollViewInstance,
 } from 'react-native'
 import { usePathname } from 'expo-router'
 import Animated, {
@@ -78,7 +79,7 @@ function SideBarInner({
   const moveHighlightToIndexRef = useRef<(index: number) => void>(() => undefined)
   const selectionSeqRef = useRef(0)
   const activeIndexRef = useRef(-1)
-  const listRef = useRef<ScrollView>(null)
+  const listRef = useRef<ScrollViewInstance>(null)
   const listOffsetRef = useRef(0)
   const [listHeight, setListHeight] = useState(0)
 

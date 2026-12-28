@@ -1,5 +1,5 @@
 import { memo, useCallback, useMemo, useRef } from 'react'
-import { InteractionManager, type StyleProp, type ViewStyle } from 'react-native'
+import { type StyleProp, type ViewStyle } from 'react-native'
 
 import MyBottomSheet, { type MyBottomSheetRef } from '@/components/elements/my-bottom-sheet'
 import MyButton from '@/components/elements/my-button'
@@ -9,6 +9,7 @@ import { ConditionRenderer } from '@/components/ui/condition-renderer'
 import { FormFooterAmountBar } from '@/components/ui/form-footer-amount-bar'
 import { useIsMobileSize } from '@/hooks/dimenstions-hooks'
 import { useThemedStyles } from '@/theme/theme-context'
+import { runWhenIdle } from '@/utils/run-when-idle'
 
 import { generateStyles } from './styles'
 import type { FormFooterBarProps, FormFooterExtraAction } from './type'
@@ -107,7 +108,7 @@ function FormFooterBarInner({
     if (!action) {
       return
     }
-    void InteractionManager.runAfterInteractions(action)
+    runWhenIdle(action)
   }, [])
 
   const runAfterSheetClose = useCallback((action: () => void) => {

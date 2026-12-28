@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
-import { AccessibilityInfo, Animated, Platform, Pressable, TextInput, View } from 'react-native'
+import {
+  AccessibilityInfo,
+  Animated,
+  Platform,
+  Pressable,
+  TextInput,
+  View,
+  type TextInputInstance,
+} from 'react-native'
 
 import MyText from '@/components/elements/my-text'
 import { useThemedStyles } from '@/theme/theme-context'
@@ -29,7 +37,7 @@ export function OtpCodeInput({
   ref,
 }: OtpCodeInputProps) {
   const styles = useThemedStyles(generateStyles)
-  const inputRef = useRef<TextInput>(null)
+  const inputRef = useRef<TextInputInstance>(null)
   const shakeX = useRef(new Animated.Value(0)).current
   const [focused, setFocused] = useState(false)
   const indexes = useMemo(() => Array.from({ length }, (_, i) => i), [length])

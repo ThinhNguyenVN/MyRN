@@ -14,7 +14,8 @@ don't need it (see "Native / non-web impact" below).
 ## What is already shipped (baseline)
 
 - `seo.config.json` (repo root) — the single config file that drives everything below.
-- `src/components/ui/site-seo/` (`SiteSeo` component) — renders site-wide `<title>`,
+- `src/components/ui/site-seo/` (`getSiteHeadTags()`, rendered by `+html.tsx` into the static HTML and by
+  `SiteSeo` after hydration) — site-wide `<title>`,
   meta description/keywords, `theme-color`, canonical, Open Graph, Twitter card, and an
   optional `Organization` JSON-LD block, all read from `seo.config.json`.
 - `src/app/+html.tsx` — sets `<html lang>` from `seo.config.json.lang`.
@@ -55,7 +56,24 @@ don't need it (see "Native / non-web impact" below).
 6. Keep `specs/<name>.spec.md` updated with the SEO scope/AC for that product
    (`specs/_template.spec.md`), same as any other product feature.
 
-## Per-page title/description overrides
+## Static HTML vs. after hydration (Expo SDK 58)
+
+Since SDK 58, tags rendered through `expo-router/head` (`PageHead`, `SiteSeo`, `FilterPageSeo`) are
+**not** in the exported HTML; they only apply after JavaScript loads. The static HTML gets its tags from:
+
+| Tags | Source |
+|---|---|
+| Site-wide defaults | `src/app/+html.tsx` → `getSiteHeadTags()` |
+| One route's title/description/canonical/OG | `generateMetadata()` exported by the route file; it replaces the matching defaults (`omitOverriddenHeadTags`) |
+| JSON-LD | `<JsonLd>`, rendered in the page body |
+
+A public page that crawlers or link previews must read needs `generateMetadata()`. Render the
+same tags with `PageHead` too: they follow client-side navigation and replace the static ones after hydration. `generateMetadata()` runs in Node at export time: no hooks, no
+browser APIs; under `web.output: "static"` its first argument is `undefined` and the second holds the route params.
+See `playground/static-seo-demo/[slug].tsx`. Expo Router ignores it in `+not-found.tsx`; the 404 tags are in
+`+html.tsx`.
+
+## Per-page title/description overrides (after hydration)
 
 `SiteSeo` sets the **site-wide default**. A screen that wants its own title/description
 renders its own `<PageHead>` (from `@/components/ui/page-head`) with just those tags:
@@ -77,9 +95,9 @@ web only (`*.web.tsx`) and render nothing on native.
 merge by last-rendered-wins, so this cleanly overrides just those two tags while
 everything else from `SiteSeo` (OG image, JSON-LD, theme-color) stays inherited.
 
-**`(public)` routes on web**: this per-screen `<Head>` (and the screen's actual body
-content) *is* present in the static HTML `expo export --platform web` generates — see
-"The AppInitGate gotcha" below for why. Verified directly by inspecting `dist/*.html`.
+**`(public)` routes on web**: the screen's body content *is* present in the static HTML
+`expo export --platform web` generates (see "The AppInitGate gotcha" below); the `<PageHead>` tags are
+not — use `generateMetadata()` for those.
 
 **`(private)` routes on web**: still absent from the static HTML — `(private)/_layout.tsx`
 intentionally keeps its own gate (waits for auth restore before deciding whether to
@@ -212,7 +230,7 @@ search results) — not just when the word "SEO" appears, since the request is u
 | Piece | File | Purpose |
 |---|---|---|
 | `buildProductJsonLd(input)`, `buildBreadcrumbJsonLd(items)` | `src/utils/product-json-ld.ts` | Pure functions: product data in, schema.org `Product`/`Offer`/`AggregateRating`/`BreadcrumbList` JSON-LD out. |
-| `<JsonLd data={...} />` | `src/components/ui/site-seo/json-ld.tsx` | Renders one `<script type="application/ld+json">` via `expo-router/head`. |
+| `<JsonLd data={...} />` | `src/components/ui/site-seo/json-ld.tsx` | Renders one `<script type="application/ld+json">` in the page body (web only). |
 | `useCanonicalUrl(allowedParams?)`, `<FilterPageSeo allowedParams={...} />` | `src/hooks/use-canonical-url.ts`, `src/components/ui/site-seo/filter-page-seo.tsx` | Canonical URL + `noindex` for filterable/faceted list pages (category with color/size/sort query params, search results). |
 | `getOptimizedImageUrl(url, opts)` | `src/utils/image-cdn.ts` | Resize/format hook point for product images. Pass-through no-op until a provider is configured. |
 | `IMAGE_CDN_PROVIDER` | `src/configs/image-cdn.config.ts` | Single override point (same pattern as `brand.config.ts`) — set this once when a product picks a real image CDN. |
@@ -267,16 +285,13 @@ For a route like `src/app/(public)/(tabs)/products/[slug].tsx` where the data ch
 rarely (a demo catalog, a content site) and doesn't need to be correct in real time,
 `web.output: "static"` can still generate one real HTML file per item at build time —
 no `web.output: "server"`, no experimental flag. This is the recommended default for
-this reason: Expo Router's server-only alternatives for this (`generateMetadata`,
-`createStaticLoader`) both require `unstable_useServerRendering: true` even under
-`"static"` output — still the alpha server-rendering machinery this template avoids.
-Use plain `<Head>` (as in the rest of this doc) plus a synchronous, build-time data
-lookup instead:
+this reason: it needs no server. Export `generateMetadata()` for the `<head>` tags and read the
+content with a synchronous, build-time data lookup:
 
 ```tsx
 // src/app/(public)/(tabs)/products/[slug].tsx
-import Head from 'expo-router/head'
 import { useLocalSearchParams } from 'expo-router'
+import type { Metadata } from 'expo-router/server'
 
 import { JsonLd } from '@/components/ui/site-seo'
 import { buildProductJsonLd } from '@/utils/product-json-ld'
@@ -286,6 +301,11 @@ import { getAllProductSlugs, getProductBySlug } from './products.data'
 export async function generateStaticParams() {
   const slugs = await getAllProductSlugs()
   return slugs.map((slug) => ({ slug }))
+}
+
+export function generateMetadata(_request: unknown, params: Record<string, string | string[]>): Metadata {
+  const product = getProductBySlug(String(params.slug))
+  return product ? { title: product.name, description: product.description } : {}
 }
 
 export default function ProductPage() {
@@ -298,10 +318,6 @@ export default function ProductPage() {
 
   return (
     <>
-      <Head>
-        <title>{product.name}</title>
-        <meta name="description" content={product.description} />
-      </Head>
       <JsonLd data={buildProductJsonLd(product)} />
       {/* main content — renders directly, not behind any RTK Query/useEffect fetch */}
     </>

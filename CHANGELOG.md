@@ -11,6 +11,31 @@ product finds out what changed since it forked.
 
 ## Unreleased
 
+### Changed: Expo SDK 58 (React Native 0.88, React 19.3)
+**Products:** upgrade with `npx expo install 'expo@^58.0.0' --fix`, pull the items below, then rebuild
+the native apps (`expo prebuild --clean`); this cannot ship as an OTA update.
+**iOS builds need Xcode 26.4 or newer**; 26.2 fails in `expo-modules-jsi`.
+- **`useUnsavedChangesGuard`:** continues a blocked navigation with `repeat()` from `usePreventRemove`
+  (now imported from `expo-router`).
+- **`NavigationBarHeader`, `WebsiteHeaderNav`, not-found screen:** `useCanGoBack()` instead of
+  `router.canGoBack()` during render, which now throws in the static web export and can hide the Back
+  button (stale value) after a deep link. **Products: replace every such call.**
+- **`FormFooterBar`:** new `runWhenIdle` (`utils/run-when-idle`) replaces the removed `InteractionManager`.
+- **`FormScrollProvider`:** measures fields with `view.measureLayout()` instead of `UIManager`.
+- **SEO:** `expo-router/head` no longer writes into the exported HTML. Site defaults now come from
+  `+html.tsx` (`getSiteHeadTags`), `JsonLd` renders in the body, and a public route needs
+  `generateMetadata()` for its own static tags. See `.docs/seo-standard.md`.
+- **Types:** refs use `ViewInstance` / `TextInputInstance` / `ScrollViewInstance`; style types are
+  read-only, use `Mutable<ViewStyle>` (`types/styles`) for a style built step by step.
+- **`@expo/ui` patch (Android sheet width):** recreated for 58.2.1. It needs `expo-ui` in
+  `package.json` → `expo.autolinking.android.buildFromSource`; the prebuilt AAR ignores patches.
+- **Web:** `asyncRoutes` is off, so an open tab keeps working after a deploy removes old chunks.
+- **`MyWheelPicker` (iOS):** built on `@expo/ui/swift-ui` in `expo-wheel-picker-field.ios.tsx`; SDK 58
+  left-aligned the wheel of `@expo/ui/community/picker`.
+- **`metro.config.js`:** `inlineRequires` removed. **Products must remove it too**: with gesture-handler
+  3.3.0 it crashes Android release builds on start; lint, tests and web do not show it.
+- **Jest:** resolver is `react-native-reanimated/jest/resolver.js`; `@shopify/flash-list` is transformed.
+
 ### Fixed (from my-store, tablet QA)
 - **`MODAL_ORIENTATIONS` (`constants/dimensions`):** every kit `Modal` now passes it as
   `supportedOrientations`. The iOS default is portrait only, so an iPad app locked to landscape

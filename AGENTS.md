@@ -2,7 +2,7 @@
 
 ## Agent instructions
 
-This is an **Expo SDK 57 React Native** template app (`myrn`) for iOS, Android, and Web. Default demo backend is **DummyJSON** (`https://dummyjson.com`) — no self-hosted DB in-repo. Treat the repo as a **ready platform** for product work; see `.docs/product-kickoff.md`.
+This is an **Expo SDK 58 React Native** template app (`myrn`) for iOS, Android, and Web. Default demo backend is **DummyJSON** (`https://dummyjson.com`) — no self-hosted DB in-repo. Treat the repo as a **ready platform** for product work; see `.docs/product-kickoff.md`.
 
 ### Git branch naming
 
@@ -44,6 +44,8 @@ This is an **Expo SDK 57 React Native** template app (`myrn`) for iOS, Android, 
 
 - **Tests need env:** `yarn test` without env fails `axios-instance` tests — use `npx dotenv -e .env.test -- yarn test`.
 - **Expo CLI:** no `--non-interactive`; use `CI=1` if needed.
+- **Expo upgrades:** `npx expo install 'expo@^NN.0.0' --fix -- -W` (`-W`: yarn workspace root), then `npx expo install --fix -- -W` for the dev packages, then `npx expo-doctor`. Lint/tsc/tests do not catch everything: also run a real web export and a release build. iOS builds need Xcode 26.4+.
+- **Patching native Android code of an Expo package:** Gradle uses the package's prebuilt AAR and silently ignores the patch unless the module is listed in `package.json` → `expo.autolinking.android.buildFromSource` (`expo-ui` is, for `patches/@expo+ui+*.patch`).
 - **postinstall:** runs `patch-package` only. Skia/CanvasKit was removed (`MySpinner` uses `react-native-svg`), so nothing is copied into `public/` anymore.
 - **DummyJSON demo login:** `emilys` / `emilyspass`.
 - **Playground bundler warnings:** some co-located non-route files under `playground/` warn “missing default export” — ignore for demos.

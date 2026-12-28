@@ -5,8 +5,9 @@ import Svg, { Defs, FeGaussianBlur, Filter, Rect } from 'react-native-svg'
 import { isAndroid, isIos, isWeb } from '@/constants/dimensions'
 import { type ElevationToken, getElevation } from '@/theme/elevation'
 import { Radius } from '@/theme/radius'
+import type { Mutable } from '@/types/styles'
 
-import type { MySurfaceProps } from './type'
+import type { MySurfaceProps, SurfaceStyle } from './type'
 import { splitSurfaceStyle } from './utils'
 
 /** Android SVG shadow: giảm đậm, tăng blur (tránh shadow quá đậm/sắc) */
@@ -33,10 +34,7 @@ const MySurface: React.FC<MySurfaceProps> = ({
   // useId() never changes for the component's lifetime — memoize so the regex only runs once.
   const rawId = useId()
   const filterId = useMemo(() => rawId.replace(/:/g, ''), [rawId])
-  const fs = useMemo(() => {
-    if (!style) return {}
-    return StyleSheet.flatten(style)
-  }, [style])
+  const fs = useMemo((): SurfaceStyle => StyleSheet.flatten(style) ?? {}, [style])
 
   const hasStaticSize = typeof fs.width === 'number' && typeof fs.height === 'number'
 
@@ -156,7 +154,7 @@ const MySurface: React.FC<MySurfaceProps> = ({
   // (above); Android: SVG (+ a native-elevation stand-in for the render before that SVG has a
   // measured size).
   const finalContentStyle = useMemo(() => {
-    const base: ViewStyle = { ...contentStyle }
+    const base: Mutable<ViewStyle> = { ...contentStyle }
     if (!(elevation && elevation !== 'none')) return base
 
     base.backgroundColor = resolvedBackgroundColor as string
